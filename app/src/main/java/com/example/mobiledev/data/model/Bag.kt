@@ -25,4 +25,11 @@ data class Bag(
     val active: Boolean = true,
     val photoBase64: String = "",
     val ownerId: String = ""           // extra veld: uid van de handelaar (voor security rules)
-)
+) {
+    /**
+     * Kan een klant dit pakket nu nog reserveren? (online, nog iets over, ophaalvenster niet voorbij)
+     * Bewust geen naam als "isAvailable()": Firestore zou dat als een extra veld "available" opslaan.
+     */
+    fun canBeReservedAt(nowMillis: Long): Boolean =
+        active && quantityLeft > 0 && (pickupEnd?.toDate()?.time ?: 0L) > nowMillis
+}

@@ -35,6 +35,15 @@ class StoreRepository(
         }
     }
 
+    /** K7: een winkel opvragen (voor het adres op het detailscherm). */
+    suspend fun getStore(storeId: String): Store? = try {
+        stores.document(storeId).get().await().toObject(Store::class.java)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        throw mapError(e)
+    }
+
     /** H1: winkel aanmaken of bijwerken. Document-id = uid -> één winkel per handelaar. */
     suspend fun saveMyStore(
         name: String,

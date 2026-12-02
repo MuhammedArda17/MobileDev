@@ -31,6 +31,7 @@ import com.example.mobiledev.ui.map.OsmMap
 @Composable
 fun DiscoverScreen(
     onLogout: () -> Unit,
+    onOpenBag: (String) -> Unit,
     viewModel: DiscoverViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -106,7 +107,9 @@ fun DiscoverScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
-                    items(state.bags, key = { it.id }) { bag -> DiscoverBagCard(bag) }
+                    items(state.bags, key = { it.id }) { bag ->
+                        DiscoverBagCard(bag, onClick = { onOpenBag(bag.id) }) // K7: naar het detailscherm
+                    }
                 }
             }
         }
@@ -194,8 +197,8 @@ private fun CenteredBox(content: @Composable () -> Unit) {
 
 /** K3: foto (klein), winkelnaam, titel, prijs (met doorstreepte waarde), ophaalvenster, aantal, afstand. */
 @Composable
-private fun DiscoverBagCard(bag: DiscoverBagItem) {
-    Card(Modifier.fillMaxWidth()) {
+private fun DiscoverBagCard(bag: DiscoverBagItem, onClick: () -> Unit) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(
             Modifier.padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)

@@ -95,6 +95,12 @@ class BagRepository(
             .snapshots() // nieuwe lijst bij elke wijziging (bv. iemand reserveert het laatste pakket)
             .map { snapshot -> snapshot.toObjects(Bag::class.java) }
 
+    /** K7: één pakket realtime volgen (bv. het aantal "nog over" daalt als iemand reserveert). */
+    fun observeBag(bagId: String): Flow<Bag?> =
+        bags.document(bagId)
+            .snapshots()
+            .map { snapshot -> snapshot.toObject(Bag::class.java) }
+
     private fun mapError(e: Exception): BagError = when {
         e is BagError -> e
         e is FirebaseNetworkException -> BagError.Network

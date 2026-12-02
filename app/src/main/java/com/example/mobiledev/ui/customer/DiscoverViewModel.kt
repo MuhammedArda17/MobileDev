@@ -9,6 +9,7 @@ import com.example.mobiledev.data.local.AppDatabase
 import com.example.mobiledev.data.model.Bag
 import com.example.mobiledev.data.model.LatLon
 import com.example.mobiledev.data.repository.BagRepository
+import com.example.mobiledev.data.repository.CustomerLocation
 import com.example.mobiledev.data.repository.GeocodingError
 import com.example.mobiledev.data.repository.GeocodingRepository
 import com.example.mobiledev.data.repository.LocationError
@@ -175,6 +176,7 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
     /** Locatie bewaren en de gemeente opzoeken (K2, met cache in Room). */
     private fun setLocation(point: LatLon) {
         location.value = point
+        CustomerLocation.set(point) // ook bewaren voor het tabblad "Kaart" (K4)
         _state.update { it.copy(location = point, municipality = null) }
 
         geocodeJob?.cancel() // snel opnieuw tikken: vorige opzoeking stoppen

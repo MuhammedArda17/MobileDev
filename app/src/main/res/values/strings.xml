@@ -133,4 +133,23 @@
     <string name="error_location_disabled_customer">Locatie staat uit op je toestel. Zet ze aan of kies zelf een plek op de kaart.</string>
     <string name="error_location_unavailable_customer">Je locatie kon niet bepaald worden. Kies zelf een plek op de kaart.</string>
     <string name="error_municipality_not_found">Gemeente niet gevonden voor deze plek</string>
+
+    <!-- Klant: Kaart (K4, week 5) -->
+    <string name="map_no_stores">Er zijn nu geen winkels met pakketten</string>
+    <string name="map_no_location">Kies je locatie in \"Ontdekken\" om jezelf op de kaart te zien</string>
+    <string name="map_bag_line">€ %1$.2f · nog %2$d over</string>
+    <string name="action_view">Bekijk</string>
+    <string name="action_close">Sluiten</string>
+
+    <!-- Klant: Pakketdetail + reserveren (K7-K9, week 5) -->
+    <string name="detail_description">Wat zit erin?</string>
+    <string name="detail_quantity">Aantal</string>
+    <string name="detail_not_available">Dit pakket is niet meer beschikbaar.</string>
+    <string name="action_reserve">Reserveer (€ %1$.2f)</string>
+    <string name="reservation_done_title">Gereserveerd!</string>
+    <string name="reservation_done_text">Toon deze ophaalcode in de winkel:</string>
+    <string name="action_to_orders">Naar mijn bestellingen</string>
+    <string name="error_load_bag">Dit pakket kon niet geladen worden</string>
+    <string name="error_bag_not_available">Dit pakket is niet meer beschikbaar</string>
+    <string name="error_bag_not_enough_left">Er zijn niet genoeg pakketten meer over. Kies een kleiner aantal.</string>
 </resources>

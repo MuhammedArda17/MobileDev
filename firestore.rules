@@ -29,14 +29,37 @@ service cloud.firestore {
       // ENKEL quantityLeft aanpassen
       allow update: if signedIn() && (
         resource.data.ownerId == request.auth.uid ||
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quantityLeft'])
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quantityLeft'])
+          && request.resource.data.quantityLeft >= 0
+          && request.resource.data.quantityLeft <= resource.data.quantityTotal)
       );
       allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
     }
 
-    // Reservaties (week 5): voorlopig enkel "ingelogd", later strenger maken
+    // Reservaties (week 5 + 6)
+    // storeId = uid van de handelaar (het winkel-document heeft de uid als id)
     match /reservations/{reservationId} {
-      allow read, write: if signedIn();
+      // lezen: enkel de klant zelf of de winkel van de reservatie
+      allow read: if signedIn() && (
+        resource.data.customerId == request.auth.uid ||
+        resource.data.storeId == request.auth.uid
+      );
+      // aanmaken: enkel op je eigen naam, altijd met status "reserved"
+      allow create: if signedIn()
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.status == 'reserved'
+        && request.resource.data.quantity >= 1;
+      // wijzigen: enkel de status, en enkel deze twee overgangen:
+      //   klant:     reserved -> cancelled (annuleren, K11)
+      //   handelaar: reserved -> collected (opgehaald, H6)
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && resource.data.status == 'reserved'
+        && (
+          (resource.data.customerId == request.auth.uid && request.resource.data.status == 'cancelled') ||
+          (resource.data.storeId == request.auth.uid && request.resource.data.status == 'collected')
+        );
+      allow delete: if false; // reservaties blijven bewaard (geschiedenis)
     }
   }
 }

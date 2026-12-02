@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Blauwe stip met witte rand: "hier ben jij" op de kaart (K4) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="22"
+    android:viewportHeight="22">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11,0A11,11 0,1 1,11 22A11,11 0,1 1,11 0Z" />
+    <path
+        android:fillColor="#FF1A73E8"
+        android:pathData="M11,3A8,8 0,1 1,11 19A8,8 0,1 1,11 3Z" />
+</vector>

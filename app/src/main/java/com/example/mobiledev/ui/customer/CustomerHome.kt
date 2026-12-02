@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -47,19 +49,23 @@ fun CustomerHome(onLogout: () -> Unit) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
+    // Naar een tabblad gaan (zelfde manier als de knoppen in de balk onderaan)
+    val goToTab: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+    val openBag: (String) -> Unit = { bagId -> navController.navigate("bag/$bagId") }
+
     Scaffold(
         bottomBar = {
             NavigationBar {
                 customerTabs.forEach { tab ->
                     NavigationBarItem(
                         selected = currentRoute == tab.route,
-                        onClick = {
-                            navController.navigate(tab.route) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onClick = { goToTab(tab.route) },
                         icon = { Icon(tab.icon, contentDescription = null) },
                         label = { Text(stringResource(tab.labelRes)) }
                     )
@@ -72,8 +78,20 @@ fun CustomerHome(onLogout: () -> Unit) {
             startDestination = "discover",
             modifier = Modifier.padding(padding)
         ) {
-            composable("discover") { DiscoverScreen(onLogout = onLogout) }
-            composable("map") { ComingSoon() }        // week 5
+            composable("discover") {
+                DiscoverScreen(onLogout = onLogout, onOpenBag = openBag)
+            }
+            composable("map") { MapScreen(onOpenBag = openBag) } // K4
+            // K7: detailscherm van een pakket. Het bagId zit in de route.
+            composable(
+                route = "bag/{bagId}",
+                arguments = listOf(navArgument("bagId") { type = NavType.StringType })
+            ) {
+                BagDetailScreen(
+                    onBack = { navController.popBackStack() },
+                    onGoToOrders = { goToTab("orders") }
+                )
+            }
             composable("orders") { ComingSoon() }     // week 6
             composable("favorites") { ComingSoon() }  // week 6
         }

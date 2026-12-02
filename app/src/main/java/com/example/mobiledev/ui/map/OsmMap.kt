@@ -9,9 +9,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.mobiledev.R
 import com.example.mobiledev.data.model.LatLon
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.util.GeoPoint
@@ -19,11 +21,20 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 
+/** Een marker voor een winkel op de kaart (K4). */
+data class MapMarker(
+    val id: String,        // bv. het winkel-id: dit krijg je terug in onMarkerClick
+    val position: LatLon,
+    val title: String
+)
+
 /**
  * Herbruikbare OSMDroid-kaart voor Compose.
  * - center: waar de kaart naartoe beweegt
  * - pin: waar de marker staat (null = geen marker)
  * - onTap: wordt opgeroepen als je op de kaart tikt (null = tikken doet niets)
+ * - markers + onMarkerClick: een marker per winkel (K4)
+ * - myLocation: blauwe stip op je eigen locatie (K4)
  */
 @Composable
 fun OsmMap(
@@ -31,10 +42,14 @@ fun OsmMap(
     pin: LatLon?,
     modifier: Modifier = Modifier,
     zoom: Double = 16.0,
-    onTap: ((LatLon) -> Unit)? = null
+    onTap: ((LatLon) -> Unit)? = null,
+    markers: List<MapMarker> = emptyList(),
+    myLocation: LatLon? = null,
+    onMarkerClick: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val currentOnTap by rememberUpdatedState(onTap)
+    val currentOnMarkerClick by rememberUpdatedState(onMarkerClick)
 
     // De MapView maken we maar één keer (remember)
     val mapView = remember {
@@ -70,6 +85,19 @@ fun OsmMap(
         }
     }
 
+    // Blauwe stip voor je eigen locatie
+    val myLocationMarker = remember {
+        Marker(mapView).apply {
+            icon = ContextCompat.getDrawable(context, R.drawable.ic_my_location)
+            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+            setInfoWindow(null)
+            setOnMarkerClickListener { _, _ -> true } // tikken op jezelf doet niets
+        }
+    }
+
+    // De winkelmarkers die nu op de kaart staan (om ze bij een update te kunnen vervangen)
+    val storeMarkers = remember { mutableListOf<Marker>() }
+
     // Levenscyclus van de MapView volgen (verplicht voor OSMDroid)
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -101,6 +129,31 @@ fun OsmMap(
                 if (!view.overlays.contains(marker)) view.overlays.add(marker)
             } else {
                 view.overlays.remove(marker)
+            }
+
+            // Winkelmarkers: oude weg, nieuwe erop (de lijst is realtime, K5)
+            view.overlays.removeAll(storeMarkers)
+            storeMarkers.clear()
+            markers.forEach { item ->
+                val storeMarker = Marker(view).apply {
+                    position = GeoPoint(item.position.lat, item.position.lon)
+                    title = item.title
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                    setInfoWindow(null) // we tonen zelf een kaartje in Compose
+                    setOnMarkerClickListener { _, _ ->
+                        currentOnMarkerClick?.invoke(item.id)
+                        true
+                    }
+                }
+                storeMarkers.add(storeMarker)
+                view.overlays.add(storeMarker)
+            }
+
+            // Eigen locatie altijd bovenaan tekenen
+            view.overlays.remove(myLocationMarker)
+            if (myLocation != null) {
+                myLocationMarker.position = GeoPoint(myLocation.lat, myLocation.lon)
+                view.overlays.add(myLocationMarker)
             }
             view.invalidate() // kaart opnieuw tekenen
         }
