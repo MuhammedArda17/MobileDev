@@ -46,6 +46,9 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    // Icoontjes (Icons.Default.Home, ...) voor de bottom navigation van de klant.
+    // Nieuwere Material3-versies brengen deze niet meer automatisch mee. Versie komt uit de Compose BOM.
+    implementation("androidx.compose.material:material-icons-core")
     testImplementation(libs.junit)
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-auth")
