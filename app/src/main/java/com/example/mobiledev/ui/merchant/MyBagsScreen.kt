@@ -28,6 +28,7 @@ import com.example.mobiledev.R
 fun MyBagsScreen(
     onAddBag: () -> Unit,
     onOpenStore: () -> Unit,
+    onCheckCode: () -> Unit,
     onLogout: () -> Unit,
     viewModel: MyBagsViewModel = viewModel()
 ) {
@@ -66,9 +67,14 @@ fun MyBagsScreen(
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = onOpenStore) { Text(stringResource(R.string.action_my_store)) }
                 TextButton(onClick = onLogout) { Text(stringResource(R.string.action_logout)) }
             }
+            // Tweede rij: winkel en ophaalcode (H6). Drie knoppen naast de titel passen niet op een gsm.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onOpenStore) { Text(stringResource(R.string.action_my_store)) }
+                Button(onClick = onCheckCode) { Text(stringResource(R.string.action_check_code_short)) }
+            }
+            Spacer(Modifier.height(8.dp))
 
             when {
                 state.isLoading -> CenteredBox { CircularProgressIndicator() }

@@ -1,0 +1,29 @@
+package com.example.mobiledev.ui.customer
+
+import androidx.annotation.StringRes
+import com.example.mobiledev.data.model.ReservationStatus
+
+/** Eén bestelling in de lijst, klaar om te tonen. */
+data class OrderItem(
+    val id: String,
+    val bagTitle: String,
+    val storeName: String,
+    val pickupCode: String,
+    val quantity: Int,
+    val pickupDay: String,     // "02/12"
+    val pickupStart: String,   // "17:00"
+    val pickupEnd: String,     // "18:30"
+    val status: ReservationStatus,
+    val isActive: Boolean,     // gereserveerd en het ophaalvenster is nog niet voorbij
+    val canCancel: Boolean     // K11: enkel zolang het ophaalvenster niet begonnen is
+)
+
+data class OrdersUiState(
+    val isLoading: Boolean = true,
+    val active: List<OrderItem> = emptyList(),   // gereserveerd en nog op te halen
+    val past: List<OrderItem> = emptyList(),     // opgehaald, geannuleerd of verlopen
+    val isOffline: Boolean = false,              // we tonen de bewaarde kopie uit Room
+    val cancellingId: String? = null,            // welke bestelling wordt nu geannuleerd
+    val confirmCancelId: String? = null,         // venster "Zeker annuleren?" tonen
+    @StringRes val messageRes: Int? = null
+)

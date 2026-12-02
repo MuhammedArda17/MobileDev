@@ -8,6 +8,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -71,6 +73,20 @@ fun BagDetailScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
+                actions = {
+                    // K12: winkel als favoriet bewaren (hartje)
+                    if (state.storeId.isNotBlank()) {
+                        IconButton(onClick = viewModel::onToggleFavorite) {
+                            Icon(
+                                if (state.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = stringResource(
+                                    if (state.isFavorite) R.string.action_remove_favorite else R.string.action_add_favorite
+                                ),
+                                tint = if (state.isFavorite) MaterialTheme.colorScheme.error else LocalContentColor.current
+                            )
+                        }
                     }
                 }
             )

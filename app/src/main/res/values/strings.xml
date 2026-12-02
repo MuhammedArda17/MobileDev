@@ -116,7 +116,6 @@
     <string name="tab_map">Kaart</string>
     <string name="tab_orders">Bestellingen</string>
     <string name="tab_favorites">Favorieten</string>
-    <string name="coming_soon">Komt binnenkort</string>
     <string name="discover_title">Pakketten in de buurt</string>
     <string name="discover_title_in">Pakketten in de buurt van %1$s</string>
     <string name="discover_location_intro">Gebruik je locatie om pakketten in je buurt te zien, gesorteerd op afstand. Je kan ook zelf een plek op de kaart kiezen.</string>
@@ -152,4 +151,41 @@
     <string name="error_load_bag">Dit pakket kon niet geladen worden</string>
     <string name="error_bag_not_available">Dit pakket is niet meer beschikbaar</string>
     <string name="error_bag_not_enough_left">Er zijn niet genoeg pakketten meer over. Kies een kleiner aantal.</string>
+
+    <!-- Klant: Bestellingen (K10 + K11, week 6) -->
+    <string name="orders_title">Mijn bestellingen</string>
+    <string name="orders_active">Actief</string>
+    <string name="orders_past">Vroeger</string>
+    <string name="orders_empty">Je hebt nog geen bestellingen.\nReserveer een pakket in \"Ontdekken\".</string>
+    <string name="orders_offline">Geen internet: je ziet de laatst bewaarde bestellingen.</string>
+    <string name="order_pickup">Ophalen %1$s, %2$s – %3$s</string>
+    <string name="order_quantity">Aantal: %1$d</string>
+    <string name="order_code_label">Ophaalcode</string>
+    <string name="status_reserved">Gereserveerd</string>
+    <string name="status_collected">Opgehaald</string>
+    <string name="status_cancelled">Geannuleerd</string>
+    <string name="status_expired">Niet opgehaald</string>
+    <string name="action_cancel_order">Annuleer bestelling</string>
+    <string name="action_keep_order">Behouden</string>
+    <string name="cancel_order_title">Bestelling annuleren?</string>
+    <string name="cancel_order_text">Het pakket komt dan terug beschikbaar voor andere klanten.</string>
+    <string name="info_order_cancelled">Je bestelling is geannuleerd</string>
+    <string name="error_cannot_cancel">Annuleren kan niet meer: het ophaalvenster is al begonnen</string>
+
+    <!-- Klant: Favorieten (K12, week 6) -->
+    <string name="favorites_title">Mijn favorieten</string>
+    <string name="favorites_empty">Je hebt nog geen favorieten.\nTik op het hartje bij een pakket om de winkel te bewaren.</string>
+    <string name="action_add_favorite">Winkel als favoriet bewaren</string>
+    <string name="action_remove_favorite">Winkel uit favorieten halen</string>
+
+    <!-- Handelaar: ophaalcode controleren (H6, week 6) -->
+    <string name="check_code_title">Ophaalcode controleren</string>
+    <string name="check_code_hint">Vraag de klant om zijn ophaalcode van 6 tekens en vul ze hieronder in.</string>
+    <string name="field_pickup_code">Ophaalcode</string>
+    <string name="action_check_code">Controleer code</string>
+    <string name="action_check_code_short">Ophaalcode</string>
+    <string name="action_mark_collected">Markeer als opgehaald</string>
+    <string name="info_marked_collected">Gemarkeerd als opgehaald ✓</string>
+    <string name="error_code_length">Een ophaalcode heeft 6 tekens</string>
+    <string name="error_code_not_found">Geen reservatie gevonden met deze code in jouw winkel</string>
 </resources>

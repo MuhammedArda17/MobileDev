@@ -5,9 +5,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.example.mobiledev.R
+import com.example.mobiledev.data.local.AppDatabase
 import com.example.mobiledev.data.model.Bag
 import com.example.mobiledev.data.model.LatLon
 import com.example.mobiledev.data.repository.BagRepository
+import com.example.mobiledev.data.repository.FavoriteRepository
 import com.example.mobiledev.data.repository.ReservationError
 import com.example.mobiledev.data.repository.ReservationRepository
 import com.example.mobiledev.data.repository.StoreError
@@ -16,6 +18,7 @@ import com.example.mobiledev.util.ImageUtils
 import com.example.mobiledev.util.NetworkUtils
 import com.google.firebase.Timestamp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,9 +40,12 @@ class BagDetailViewModel(
 
     private val bagId: String = checkNotNull(savedStateHandle["bagId"])
 
+    private val database = AppDatabase.getInstance(application)
     private val bagRepo = BagRepository()
     private val storeRepo = StoreRepository()
-    private val reservationRepo = ReservationRepository()
+    private val reservationRepo = ReservationRepository(database.cachedReservationDao())
+    private val favoriteRepo = FavoriteRepository(database.favoriteStoreDao())
+    private var favoriteJob: Job? = null
 
     private val _state = MutableStateFlow(BagDetailUiState())
     val state: StateFlow<BagDetailUiState> = _state.asStateFlow()
@@ -98,6 +104,32 @@ class BagDetailViewModel(
         if (bag.storeId != loadedStoreId) {
             loadedStoreId = bag.storeId
             loadStoreAddress(bag.storeId)
+            observeFavorite(bag.storeId)
+        }
+    }
+
+    // --- Favoriet (K12) ---
+
+    /** Het hartje volgt Room: is deze winkel een favoriet? */
+    private fun observeFavorite(storeId: String) {
+        favoriteJob?.cancel()
+        favoriteJob = viewModelScope.launch {
+            favoriteRepo.observeIsFavorite(storeId).collect { isFavorite ->
+                _state.update { it.copy(isFavorite = isFavorite) }
+            }
+        }
+    }
+
+    /** Tik op het hartje: favoriet aan of uit (enkel lokaal, werkt ook offline). */
+    fun onToggleFavorite() {
+        val s = _state.value
+        if (s.storeId.isBlank()) return
+        viewModelScope.launch {
+            if (s.isFavorite) {
+                favoriteRepo.remove(s.storeId)
+            } else {
+                favoriteRepo.add(s.storeId, s.storeName, s.address.orEmpty())
+            }
         }
     }
 
@@ -146,6 +178,7 @@ class BagDetailViewModel(
                     ReservationError.NotLoggedIn -> R.string.error_not_logged_in
                     ReservationError.NotAvailable -> R.string.error_bag_not_available
                     ReservationError.NotEnoughLeft -> R.string.error_bag_not_enough_left
+                    ReservationError.CannotCancel -> R.string.error_unknown // kan hier niet voorkomen
                     ReservationError.Network -> R.string.error_no_internet
                     ReservationError.Unknown -> R.string.error_unknown
                 }

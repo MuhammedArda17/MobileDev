@@ -21,6 +21,7 @@ data class BagDetailUiState(
     val photo: ImageBitmap? = null,
     val address: String? = null,         // komt uit de winkel (apart opgevraagd)
     val isAvailable: Boolean = true,     // false = uitverkocht, offline of ophaalvenster voorbij
+    val isFavorite: Boolean = false,     // K12: hartje (uit Room)
     // --- Reserveren (K8) ---
     val quantity: Int = 1,               // gekozen aantal
     val isReserving: Boolean = false,

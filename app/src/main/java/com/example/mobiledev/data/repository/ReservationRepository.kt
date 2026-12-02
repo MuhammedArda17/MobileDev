@@ -1,5 +1,7 @@
 package com.example.mobiledev.data.repository
 
+import com.example.mobiledev.data.local.CachedReservation
+import com.example.mobiledev.data.local.CachedReservationDao
 import com.example.mobiledev.data.model.Bag
 import com.example.mobiledev.data.model.Reservation
 import com.example.mobiledev.data.model.ReservationStatus
@@ -8,7 +10,10 @@ import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.tasks.await
 import java.security.SecureRandom
 
@@ -16,17 +21,136 @@ sealed class ReservationError : Exception() {
     object NotLoggedIn : ReservationError()
     object NotAvailable : ReservationError()   // pakket offline of ophaalvenster voorbij
     object NotEnoughLeft : ReservationError()  // iemand anders was sneller
+    object CannotCancel : ReservationError()   // ophaalvenster al begonnen of niet meer "reserved"
     object Network : ReservationError()
     object Unknown : ReservationError()
 }
 
-/** Alle Firestore-code voor reservaties (collectie "reservations"). */
+/**
+ * Alle code voor reservaties:
+ * - Firestore (collectie "reservations") = de echte, gedeelde data
+ * - Room (CachedReservation) = kopie voor de klant, zodat "Mijn bestellingen" offline werkt (K10)
+ */
 class ReservationRepository(
+    private val cacheDao: CachedReservationDao,
     private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
     private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
     private val reservations get() = db.collection("reservations")
     private val bags get() = db.collection("bags")
+
+    // ---------- Klant: mijn bestellingen (K10) ----------
+
+    /** Het scherm "Bestellingen" leest ENKEL uit Room. */
+    fun observeCachedOrders(): Flow<List<CachedReservation>> {
+        val uid = auth.currentUser?.uid ?: return flowOf(emptyList())
+        return cacheDao.observeForCustomer(uid)
+    }
+
+    /**
+     * Firestore -> Room: bij elke wijziging in Firestore (bv. de handelaar markeert iets als
+     * opgehaald) schrijven we de nieuwe lijst naar Room. Loopt zolang de coroutine loopt.
+     */
+    suspend fun syncMyReservations() {
+        val uid = auth.currentUser?.uid ?: return
+        reservations
+            .whereEqualTo("customerId", uid)
+            .snapshots()
+            .collect { snapshot ->
+                // Offline krijg je soms een (lege) lijst uit de cache van Firestore.
+                // Die mag de bestellingen in Room niet wissen: enkel echte serverdata overschrijft.
+                if (!snapshot.metadata.isFromCache) {
+                    val list = snapshot.toObjects(Reservation::class.java).map { it.toCached() }
+                    cacheDao.replaceForCustomer(uid, list)
+                }
+            }
+    }
+
+    /**
+     * K11: annuleren zolang het ophaalvenster niet begonnen is. Het pakket komt terug beschikbaar.
+     * Ook een transactie: status wijzigen + quantityLeft verhogen gebeurt samen of helemaal niet.
+     */
+    suspend fun cancel(reservationId: String) {
+        val uid = auth.currentUser?.uid ?: throw ReservationError.NotLoggedIn
+        val reservationRef = reservations.document(reservationId)
+        try {
+            db.runTransaction { transaction ->
+                val reservation = transaction.get(reservationRef).toObject(Reservation::class.java)
+                    ?: throw ReservationError.Unknown
+                val pickupStart = reservation.pickupStart
+                if (reservation.customerId != uid ||
+                    reservation.status != ReservationStatus.RESERVED.value ||
+                    pickupStart == null || pickupStart <= Timestamp.now()
+                ) throw ReservationError.CannotCancel
+
+                // In een transactie: eerst alles lezen, dan pas schrijven
+                val bagRef = bags.document(reservation.bagId)
+                val bag = transaction.get(bagRef).toObject(Bag::class.java)
+
+                transaction.update(reservationRef, "status", ReservationStatus.CANCELLED.value)
+                if (bag != null) {
+                    val newLeft = minOf(bag.quantityLeft + reservation.quantity, bag.quantityTotal)
+                    transaction.update(bagRef, "quantityLeft", newLeft)
+                }
+                null
+            }.await()
+            // Meteen ook in Room aanpassen (niet wachten op de volgende sync)
+            cacheDao.updateStatus(reservationId, ReservationStatus.CANCELLED.value)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw mapError(e)
+        }
+    }
+
+    // ---------- Handelaar: ophaalcode controleren (H6) ----------
+
+    /** Zoekt een reservatie in de EIGEN winkel met deze code. null = niet gevonden. */
+    suspend fun findByCode(code: String): Reservation? {
+        val uid = auth.currentUser?.uid ?: throw ReservationError.NotLoggedIn
+        return try {
+            reservations
+                .whereEqualTo("storeId", uid) // winkel-id = uid van de handelaar
+                .whereEqualTo("pickupCode", code.trim().uppercase())
+                .limit(1)
+                .get()
+                .await()
+                .toObjects(Reservation::class.java)
+                .firstOrNull()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw mapError(e)
+        }
+    }
+
+    /** H6: de klant heeft het pakket opgehaald. */
+    suspend fun markCollected(reservationId: String) {
+        try {
+            reservations.document(reservationId)
+                .update("status", ReservationStatus.COLLECTED.value)
+                .await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw mapError(e)
+        }
+    }
+
+    private fun Reservation.toCached() = CachedReservation(
+        id = id,
+        customerId = customerId,
+        bagTitle = bagTitle,
+        storeName = storeName,
+        pickupCode = pickupCode,
+        quantity = quantity,
+        pickupStart = pickupStart?.toDate()?.time ?: 0L,
+        pickupEnd = pickupEnd?.toDate()?.time ?: 0L,
+        status = status,
+        createdAt = createdAt?.toDate()?.time ?: 0L
+    )
+
+    // ---------- Klant: reserveren (K8 + K9) ----------
 
     /**
      * K8 + K9: een pakket reserveren.
@@ -65,7 +189,10 @@ class ReservationRepository(
                 transaction.set(reservationRef, newReservation)
                 newReservation
             }.await()
-            return reservation.copy(id = reservationRef.id)
+            val saved = reservation.copy(id = reservationRef.id)
+            // Meteen in Room, zodat de bestelling direct (en offline) in "Bestellingen" staat
+            cacheDao.insertAll(listOf(saved.toCached()))
+            return saved
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

@@ -6,14 +6,21 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 /**
- * De lokale Room-database van de app (één singleton).
- * Week 6: FavoriteStore en CachedReservation komen hier later bij
- * (entities-lijst uitbreiden en version verhogen).
+ * De lokale Room-database van de app (één singleton) met de drie tabellen uit de opgave:
+ * - CachedAddress: resultaten van reverse geocoding hergebruiken (week 2)
+ * - FavoriteStore: favoriete winkels (K12, week 6)
+ * - CachedReservation: bestellingen offline tonen (K10, week 6)
  */
-@Database(entities = [CachedAddress::class], version = 1, exportSchema = false)
+@Database(
+    entities = [CachedAddress::class, FavoriteStore::class, CachedReservation::class],
+    version = 2, // week 6: twee tabellen bij -> versie omhoog
+    exportSchema = false
+)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun cachedAddressDao(): CachedAddressDao
+    abstract fun favoriteStoreDao(): FavoriteStoreDao
+    abstract fun cachedReservationDao(): CachedReservationDao
 
     companion object {
         @Volatile

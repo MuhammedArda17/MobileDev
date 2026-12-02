@@ -16,6 +16,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.mobiledev.data.model.UserRole
 import com.example.mobiledev.ui.auth.*
 import com.example.mobiledev.ui.merchant.AddBagScreen
+import com.example.mobiledev.ui.merchant.CheckCodeScreen
 import com.example.mobiledev.ui.merchant.MyBagsScreen
 import com.example.mobiledev.ui.merchant.MyStoreScreen
 import com.example.mobiledev.ui.customer.CustomerHome
@@ -28,6 +29,7 @@ object Routes {
     const val MERCHANT_HOME = "merchant_home"
     const val ADD_BAG = "add_bag"
     const val MY_STORE = "my_store"
+    const val CHECK_CODE = "check_code"
 }
 
 @Composable
@@ -93,8 +95,13 @@ fun AppNavigation(authViewModel: AuthViewModel) {
             MyBagsScreen(
                 onAddBag = { navController.navigate(Routes.ADD_BAG) },
                 onOpenStore = { navController.navigate(Routes.MY_STORE) },
+                onCheckCode = { navController.navigate(Routes.CHECK_CODE) },
                 onLogout = authViewModel::logout
             )
+        }
+        // Handelaar: ophaalcode controleren (H6)
+        composable(Routes.CHECK_CODE) {
+            CheckCodeScreen(onBack = { navController.popBackStack() })
         }
         // Handelaar: "Pakket aanmaken" (H3 + H4)
         composable(Routes.ADD_BAG) {

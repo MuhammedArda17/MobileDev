@@ -1,0 +1,146 @@
+package com.example.mobiledev.ui.customer
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mobiledev.R
+import com.example.mobiledev.data.model.ReservationStatus
+
+/** Tabblad "Bestellingen" (K10 + K11): actieve en vroegere reservaties, ook offline. */
+@Composable
+fun OrdersScreen(viewModel: OrdersViewModel = viewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    // K11: eerst bevestigen
+    if (state.confirmCancelId != null) {
+        AlertDialog(
+            onDismissRequest = viewModel::onCancelDismiss,
+            title = { Text(stringResource(R.string.cancel_order_title)) },
+            text = { Text(stringResource(R.string.cancel_order_text)) },
+            confirmButton = {
+                TextButton(onClick = viewModel::onCancelConfirm) { Text(stringResource(R.string.action_cancel_order)) }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::onCancelDismiss) { Text(stringResource(R.string.action_keep_order)) }
+            }
+        )
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp)
+    ) {
+        Text(
+            stringResource(R.string.orders_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(vertical = 12.dp)
+        )
+        if (state.isOffline) {
+            Text(
+                stringResource(R.string.orders_offline),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.secondary
+            )
+        }
+        state.messageRes?.let {
+            Text(stringResource(it), style = MaterialTheme.typography.bodyMedium)
+        }
+
+        when {
+            state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            state.active.isEmpty() && state.past.isEmpty() -> Box(
+                Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(stringResource(R.string.orders_empty), textAlign = TextAlign.Center)
+            }
+            else -> LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(vertical = 8.dp)
+            ) {
+                if (state.active.isNotEmpty()) {
+                    item { SectionTitle(R.string.orders_active) }
+                    items(state.active, key = { it.id }) { order ->
+                        OrderCard(
+                            order = order,
+                            isCancelling = state.cancellingId == order.id,
+                            onCancel = { viewModel.onCancelClick(order.id) }
+                        )
+                    }
+                }
+                if (state.past.isNotEmpty()) {
+                    item { SectionTitle(R.string.orders_past) }
+                    items(state.past, key = { it.id }) { order ->
+                        OrderCard(order = order, isCancelling = false, onCancel = {})
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(@StringRes textRes: Int) {
+    Text(stringResource(textRes), style = MaterialTheme.typography.titleMedium)
+}
+
+@Composable
+private fun OrderCard(order: OrderItem, isCancelling: Boolean, onCancel: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(order.storeName, style = MaterialTheme.typography.labelMedium)
+                    Text(order.bagTitle, style = MaterialTheme.typography.titleMedium)
+                }
+                StatusChip(order.status, isExpired = !order.isActive && order.status == ReservationStatus.RESERVED)
+            }
+            Text(
+                stringResource(R.string.order_pickup, order.pickupDay, order.pickupStart, order.pickupEnd),
+                style = MaterialTheme.typography.bodySmall
+            )
+            Text(stringResource(R.string.order_quantity, order.quantity), style = MaterialTheme.typography.bodySmall)
+
+            // K9: ophaalcode tonen zolang de bestelling actief is
+            if (order.isActive) {
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(R.string.order_code_label), style = MaterialTheme.typography.labelMedium)
+                PickupCode(order.pickupCode)
+            }
+
+            if (order.canCancel) {
+                TextButton(onClick = onCancel, enabled = !isCancelling) {
+                    if (isCancelling) {
+                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    } else {
+                        Text(stringResource(R.string.action_cancel_order), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusChip(status: ReservationStatus, isExpired: Boolean) {
+    val textRes = when (status) {
+        ReservationStatus.RESERVED -> if (isExpired) R.string.status_expired else R.string.status_reserved
+        ReservationStatus.COLLECTED -> R.string.status_collected
+        ReservationStatus.CANCELLED -> R.string.status_cancelled
+    }
+    AssistChip(onClick = {}, label = { Text(stringResource(textRes)) })
+}
