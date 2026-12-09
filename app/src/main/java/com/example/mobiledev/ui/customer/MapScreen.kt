@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -38,6 +40,7 @@ fun MapScreen(
             zoom = 14.0,
             markers = markers,
             myLocation = state.myLocation,
+            radiusMeters = state.myLocation?.let { state.radiusKm * 1000.0 },
             onMarkerClick = viewModel::onMarkerClick,
             modifier = Modifier.fillMaxSize()
         )
@@ -54,11 +57,22 @@ fun MapScreen(
             when {
                 state.isLoading -> CircularProgressIndicator()
                 errorRes != null -> InfoCard(stringResource(errorRes), isError = true)
-                state.stores.isEmpty() -> InfoCard(stringResource(R.string.map_no_stores))
+                state.totalStores == 0 -> InfoCard(stringResource(R.string.map_no_stores))
+                state.stores.isEmpty() -> InfoCard(stringResource(R.string.map_none_in_radius, state.radiusKm))
             }
             if (state.myLocation == null) {
                 InfoCard(stringResource(R.string.map_no_location))
             }
+        }
+
+        // Slider voor de straal (K6): links 1 km, rechts 25 km. Pas bij loslaten wordt gefilterd.
+        if (state.myLocation != null && state.selectedStore == null) {
+            RadiusSlider(
+                radiusKm = state.radiusKm,
+                shownStores = state.stores.size,
+                onRadiusChanged = viewModel::onRadiusChanged,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
 
         // Onderaan: kaartje van de winkel waarop getikt werd
@@ -98,6 +112,37 @@ fun MapScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Kaartje met een slider om de zoekstraal te kiezen. */
+@Composable
+private fun RadiusSlider(
+    radiusKm: Int,
+    shownStores: Int,
+    onRadiusChanged: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    // Tijdens het slepen schuift het bolletje vlot mee; pas bij loslaten passen we de kaart aan
+    var sliderValue by remember(radiusKm) { mutableFloatStateOf(radiusKm.toFloat()) }
+
+    Card(
+        modifier.fillMaxWidth().padding(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text(
+                stringResource(R.string.map_radius_label, sliderValue.toInt(), shownStores),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Slider(
+                value = sliderValue,
+                onValueChange = { sliderValue = it },
+                onValueChangeFinished = { onRadiusChanged(sliderValue.toInt()) },
+                valueRange = MapUiState.MIN_RADIUS_KM.toFloat()..MapUiState.MAX_RADIUS_KM.toFloat(),
+                steps = MapUiState.MAX_RADIUS_KM - MapUiState.MIN_RADIUS_KM - 1
+            )
         }
     }
 }

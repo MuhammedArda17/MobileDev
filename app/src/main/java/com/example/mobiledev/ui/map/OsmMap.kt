@@ -16,10 +16,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.mobiledev.R
 import com.example.mobiledev.data.model.LatLon
 import org.osmdroid.events.MapEventsReceiver
+import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polygon
 
 /** Een marker voor een winkel op de kaart (K4). */
 data class MapMarker(
@@ -35,6 +37,7 @@ data class MapMarker(
  * - onTap: wordt opgeroepen als je op de kaart tikt (null = tikken doet niets)
  * - markers + onMarkerClick: een marker per winkel (K4)
  * - myLocation: blauwe stip op je eigen locatie (K4)
+ * - radiusMeters: tekent een cirkel rond myLocation en zoomt erop in (K6, straal-slider)
  */
 @Composable
 fun OsmMap(
@@ -45,6 +48,7 @@ fun OsmMap(
     onTap: ((LatLon) -> Unit)? = null,
     markers: List<MapMarker> = emptyList(),
     myLocation: LatLon? = null,
+    radiusMeters: Double? = null,
     onMarkerClick: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -98,6 +102,16 @@ fun OsmMap(
     // De winkelmarkers die nu op de kaart staan (om ze bij een update te kunnen vervangen)
     val storeMarkers = remember { mutableListOf<Marker>() }
 
+    // De cirkel die de gekozen straal toont
+    val radiusCircle = remember {
+        Polygon(mapView).apply {
+            fillPaint.color = android.graphics.Color.argb(40, 46, 125, 50)
+            outlinePaint.color = android.graphics.Color.argb(200, 46, 125, 50)
+            outlinePaint.strokeWidth = 4f
+            setOnClickListener { _, _, _ -> false } // tikken op de cirkel doet niets
+        }
+    }
+
     // Levenscyclus van de MapView volgen (verplicht voor OSMDroid)
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -118,6 +132,16 @@ fun OsmMap(
     // Als het centrum verandert: de kaart er vloeiend naartoe bewegen
     LaunchedEffect(center) {
         mapView.controller.animateTo(GeoPoint(center.lat, center.lon))
+    }
+
+    // Straal veranderd: de kaart zo zoomen dat de hele cirkel zichtbaar is
+    LaunchedEffect(radiusMeters, myLocation) {
+        if (radiusMeters != null && myLocation != null) {
+            val box = BoundingBox.fromGeoPoints(
+                Polygon.pointsAsCircle(GeoPoint(myLocation.lat, myLocation.lon), radiusMeters)
+            )
+            mapView.post { mapView.zoomToBoundingBox(box.increaseByScale(1.2f), true) }
+        }
     }
 
     AndroidView(
@@ -147,6 +171,13 @@ fun OsmMap(
                 }
                 storeMarkers.add(storeMarker)
                 view.overlays.add(storeMarker)
+            }
+
+            // Straalcirkel onder de markers tekenen
+            view.overlays.remove(radiusCircle)
+            if (radiusMeters != null && myLocation != null) {
+                radiusCircle.points = Polygon.pointsAsCircle(GeoPoint(myLocation.lat, myLocation.lon), radiusMeters)
+                view.overlays.add(0, radiusCircle)
             }
 
             // Eigen locatie altijd bovenaan tekenen

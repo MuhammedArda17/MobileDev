@@ -21,7 +21,9 @@ data class StoreOnMap(
 
 data class MapUiState(
     val isLoading: Boolean = true,
-    val stores: List<StoreOnMap> = emptyList(),
+    val stores: List<StoreOnMap> = emptyList(),   // enkel de winkels binnen de straal
+    val totalStores: Int = 0,                     // alle winkels, ook buiten de straal
+    val radiusKm: Int = DEFAULT_RADIUS_KM,        // gekozen straal (slider)
     val myLocation: LatLon? = null,
     val center: LatLon = DiscoverUiState.DEFAULT_CENTER,
     val selectedStoreId: String? = null,     // op welke marker werd getikt
@@ -29,4 +31,10 @@ data class MapUiState(
 ) {
     /** De geselecteerde winkel, of null (bv. als het laatste pakket net weg is). */
     val selectedStore: StoreOnMap? get() = stores.firstOrNull { it.storeId == selectedStoreId }
+
+    companion object {
+        const val MIN_RADIUS_KM = 1
+        const val MAX_RADIUS_KM = 25
+        const val DEFAULT_RADIUS_KM = 5
+    }
 }

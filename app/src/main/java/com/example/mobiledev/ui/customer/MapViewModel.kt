@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.osmdroid.util.GeoPoint
 
 /** ViewModel voor het tabblad "Kaart" (K4 + K5). */
 class MapViewModel(application: Application) : AndroidViewModel(application) {
@@ -32,6 +33,9 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
         MapUiState(center = CustomerLocation.current.value ?: DiscoverUiState.DEFAULT_CENTER)
     )
     val state: StateFlow<MapUiState> = _state.asStateFlow()
+
+    // Alle winkels (ook buiten de straal); de state bevat enkel die binnen de straal
+    private var allStores: List<StoreOnMap> = emptyList()
 
     // De kaart maar één keer automatisch naar de klant verplaatsen (daarna mag hij zelf schuiven)
     private var centeredOnCustomer = CustomerLocation.current.value != null
@@ -48,7 +52,8 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
                 .flowOn(Dispatchers.Default)
                 .catch { _state.update { it.copy(isLoading = false, errorRes = R.string.error_load_bags) } }
                 .collect { stores ->
-                    _state.update { it.copy(isLoading = false, stores = stores, errorRes = null) }
+                    allStores = stores
+                    _state.update { applyRadius(it.copy(isLoading = false, errorRes = null)) }
                 }
         }
     }
@@ -86,8 +91,9 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
             CustomerLocation.current.collect { location ->
                 if (location == null) return@collect
                 _state.update {
-                    if (centeredOnCustomer) it.copy(myLocation = location)
+                    val updated = if (centeredOnCustomer) it.copy(myLocation = location)
                     else it.copy(myLocation = location, center = location)
+                    applyRadius(updated)
                 }
                 centeredOnCustomer = true
             }
@@ -101,6 +107,21 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
+    }
+
+    /** Slider: alleen winkels binnen [km] kilometer van jouw locatie tonen. */
+    fun onRadiusChanged(km: Int) = _state.update { applyRadius(it.copy(radiusKm = km)) }
+
+    /** Filtert [allStores] op afstand tot de eigen locatie (zonder locatie: geen filter). */
+    private fun applyRadius(state: MapUiState): MapUiState {
+        val here = state.myLocation
+        val inRadius = if (here == null) allStores else {
+            val origin = GeoPoint(here.lat, here.lon)
+            allStores.filter {
+                origin.distanceToAsDouble(GeoPoint(it.location.lat, it.location.lon)) <= state.radiusKm * 1000.0
+            }
+        }
+        return state.copy(stores = inRadius, totalStores = allStores.size)
     }
 
     fun onMarkerClick(storeId: String) = _state.update { it.copy(selectedStoreId = storeId) }
