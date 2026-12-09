@@ -21,5 +21,6 @@ data class MyBagsUiState(
     val isLoading: Boolean = true,
     val bags: List<BagListItem> = emptyList(),
     @StringRes val errorRes: Int? = null,
-    val needsStore: Boolean = false // nieuwe handelaar zonder winkel -> eerst naar "Mijn winkel"
+    val needsStore: Boolean = false, // nieuwe handelaar zonder winkel -> eerst naar "Mijn winkel"
+    @StringRes val actionErrorRes: Int? = null, // fout bij aanpassen/offline zetten (de lijst blijft staan)
 )

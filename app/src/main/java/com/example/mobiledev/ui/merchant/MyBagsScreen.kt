@@ -27,9 +27,10 @@ import com.example.mobiledev.R
 @Composable
 fun MyBagsScreen(
     onAddBag: () -> Unit,
+    onEditBag: (String) -> Unit,
     onOpenStore: () -> Unit,
     onCheckCode: () -> Unit,
-    onLogout: () -> Unit,
+    onOpenProfile: () -> Unit,
     viewModel: MyBagsViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -67,7 +68,7 @@ fun MyBagsScreen(
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = onLogout) { Text(stringResource(R.string.action_logout)) }
+                TextButton(onClick = onOpenProfile) { Text(stringResource(R.string.tab_profile)) }
             }
             // Tweede rij: winkel en ophaalcode (H6). Drie knoppen naast de titel passen niet op een gsm.
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -75,6 +76,10 @@ fun MyBagsScreen(
                 Button(onClick = onCheckCode) { Text(stringResource(R.string.action_check_code_short)) }
             }
             Spacer(Modifier.height(8.dp))
+
+            state.actionErrorRes?.let {
+                Text(stringResource(it), color = MaterialTheme.colorScheme.error)
+            }
 
             when {
                 state.isLoading -> CenteredBox { CircularProgressIndicator() }
@@ -88,7 +93,13 @@ fun MyBagsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = PaddingValues(bottom = 88.dp) // ruimte voor de knop
                 ) {
-                    items(state.bags, key = { it.id }) { bag -> BagRow(bag) }
+                    items(state.bags, key = { it.id }) { bag ->
+                        BagRow(
+                            bag = bag,
+                            onEdit = { onEditBag(bag.id) },
+                            onToggleActive = { viewModel.onToggleActive(bag.id, !bag.active) }
+                        )
+                    }
                 }
             }
         }
@@ -101,7 +112,7 @@ private fun CenteredBox(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun BagRow(bag: BagListItem) {
+private fun BagRow(bag: BagListItem, onEdit: () -> Unit, onToggleActive: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Row(
             Modifier.padding(12.dp),
@@ -150,6 +161,12 @@ private fun BagRow(bag: BagListItem) {
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.labelSmall
                     )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onEdit) { Text(stringResource(R.string.action_edit_bag)) }
+                    TextButton(onClick = onToggleActive) {
+                        Text(stringResource(if (bag.active) R.string.action_take_offline else R.string.action_put_online))
+                    }
                 }
             }
         }

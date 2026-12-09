@@ -1,14 +1,17 @@
 package com.example.mobiledev.ui.merchant
 
+import android.app.Application
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mobiledev.R
 import com.example.mobiledev.data.model.Bag
+import com.example.mobiledev.data.repository.BagError
 import com.example.mobiledev.data.repository.BagRepository
 import com.example.mobiledev.data.repository.StoreError
 import com.example.mobiledev.data.repository.StoreRepository
 import com.example.mobiledev.util.ImageUtils
+import com.example.mobiledev.util.NetworkUtils
 import com.google.firebase.Timestamp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,11 +25,11 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-/** ViewModel voor "Mijn pakketten" (H5): realtime lijst van de eigen pakketten. */
-class MyBagsViewModel(
-    private val repo: BagRepository = BagRepository(),
-    private val storeRepo: StoreRepository = StoreRepository()
-) : ViewModel() {
+/** ViewModel voor "Mijn pakketten" (H5 + H7): realtime lijst, pakket offline halen. */
+class MyBagsViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repo = BagRepository()
+    private val storeRepo = StoreRepository()
 
     private val _state = MutableStateFlow(MyBagsUiState())
     val state: StateFlow<MyBagsUiState> = _state.asStateFlow()
@@ -67,6 +70,23 @@ class MyBagsViewModel(
                 .collect { items ->
                     _state.update { it.copy(isLoading = false, bags = items, errorRes = null) }
                 }
+        }
+    }
+
+    /** H7: pakket offline halen of weer online zetten. De lijst werkt zichzelf bij (realtime). */
+    fun onToggleActive(bagId: String, active: Boolean) {
+        if (!NetworkUtils.isOnline(getApplication<Application>())) {
+            _state.update { it.copy(actionErrorRes = R.string.error_no_internet) }
+            return
+        }
+        viewModelScope.launch {
+            try {
+                repo.setBagActive(bagId, active)
+                _state.update { it.copy(actionErrorRes = null) }
+            } catch (e: BagError) {
+                val message = if (e == BagError.Network) R.string.error_no_internet else R.string.error_unknown
+                _state.update { it.copy(actionErrorRes = message) }
+            }
         }
     }
 

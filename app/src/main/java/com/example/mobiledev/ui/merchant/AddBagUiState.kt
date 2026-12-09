@@ -20,7 +20,9 @@ data class AddBagUiState(
     val isProcessingPhoto: Boolean = false,
     val isSaving: Boolean = false,
     @StringRes val errorRes: Int? = null,
-    val isSaved: Boolean = false         // true -> scherm sluit
+    val isSaved: Boolean = false,         // true -> scherm sluit
+    val isEditing: Boolean = false,      // H7: bestaand pakket aanpassen
+    val isLoadingBag: Boolean = false,   // H7: bestaand pakket aan het laden
 )
 
 /** 1050 -> "17:30" */

@@ -19,7 +19,10 @@ import com.example.mobiledev.ui.merchant.AddBagScreen
 import com.example.mobiledev.ui.merchant.CheckCodeScreen
 import com.example.mobiledev.ui.merchant.MyBagsScreen
 import com.example.mobiledev.ui.merchant.MyStoreScreen
+import com.example.mobiledev.ui.profile.ProfileScreen
 import com.example.mobiledev.ui.customer.CustomerHome
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 
 object Routes {
     const val LOGIN = "login"
@@ -30,6 +33,11 @@ object Routes {
     const val ADD_BAG = "add_bag"
     const val MY_STORE = "my_store"
     const val CHECK_CODE = "check_code"
+    const val PROFILE = "profile"
+
+    const val EDIT_BAG = "edit_bag/{bagId}"   // H7
+
+    fun editBag(bagId: String) = "edit_bag/$bagId"
 }
 
 @Composable
@@ -94,9 +102,10 @@ fun AppNavigation(authViewModel: AuthViewModel) {
         composable(Routes.MERCHANT_HOME) {
             MyBagsScreen(
                 onAddBag = { navController.navigate(Routes.ADD_BAG) },
+                onEditBag = { bagId -> navController.navigate(Routes.editBag(bagId)) },
                 onOpenStore = { navController.navigate(Routes.MY_STORE) },
                 onCheckCode = { navController.navigate(Routes.CHECK_CODE) },
-                onLogout = authViewModel::logout
+                onOpenProfile = { navController.navigate(Routes.PROFILE) }
             )
         }
         // Handelaar: ophaalcode controleren (H6)
@@ -107,9 +116,24 @@ fun AppNavigation(authViewModel: AuthViewModel) {
         composable(Routes.ADD_BAG) {
             AddBagScreen(onSaved = { navController.popBackStack() })
         }
+
+        // Handelaar: pakket aanpassen (H7), zelfde scherm als "Pakket aanmaken"
+        composable(
+            route = Routes.EDIT_BAG,
+            arguments = listOf(navArgument("bagId") { type = NavType.StringType })
+        ) {
+            AddBagScreen(onSaved = { navController.popBackStack() })
+        }
         // Handelaar: "Mijn winkel" (H1 + H2)
         composable(Routes.MY_STORE) {
             MyStoreScreen(onSaved = { navController.popBackStack() })
+        }
+        // Handelaar: profiel (gegevens, thema, uitloggen)
+        composable(Routes.PROFILE) {
+            ProfileScreen(
+                onLogout = authViewModel::logout,
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }

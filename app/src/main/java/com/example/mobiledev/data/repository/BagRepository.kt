@@ -18,7 +18,12 @@ sealed class BagError : Exception() {
     object NoStore : BagError()      // handelaar heeft nog geen winkel (H1)
     object Network : BagError()
     object Unknown : BagError()
+    object QuantityTooLow : BagError() // aantal lager dan wat al gereserveerd is
+    object LockedByReservations : BagError() // titel/ophaaluur kunnen niet meer wijzigen
 }
+
+/** Uitkomst van de transactie in updateBag. */
+private enum class UpdateResult { OK, QUANTITY_TOO_LOW, LOCKED }
 
 /** Alle Firestore-code voor pakketten (collectie "bags"). */
 class BagRepository(
@@ -62,6 +67,7 @@ class BagRepository(
                 pickupStart = pickupStart,
                 pickupEnd = pickupEnd,
                 location = store.getGeoPoint("location"),
+                category = store.getString("category") ?: "",
                 active = true,
                 photoBase64 = photoBase64,
                 ownerId = uid
@@ -100,6 +106,89 @@ class BagRepository(
         bags.document(bagId)
             .snapshots()
             .map { snapshot -> snapshot.toObject(Bag::class.java) }
+
+    /** H7: één pakket ophalen om aan te passen. */
+    suspend fun getBag(bagId: String): Bag? = try {
+        bags.document(bagId).get().await().toObject(Bag::class.java)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        throw mapError(e)
+    }
+
+    /**
+     * H7: pakket aanpassen. In een transactie, zodat een reservatie op hetzelfde
+     * moment niet overschreven wordt. Het nieuwe aantal mag niet lager zijn dan
+     * wat al gereserveerd is.
+     */
+    suspend fun updateBag(
+        bagId: String,
+        title: String,
+        description: String,
+        price: Double,
+        originalValue: Double,
+        quantity: Int,
+        pickupStart: Timestamp,
+        pickupEnd: Timestamp,
+        photoBase64: String
+    ) {
+        val uid = auth.currentUser?.uid ?: throw BagError.NotLoggedIn
+        val ref = bags.document(bagId)
+        try {
+            val result = db.runTransaction<UpdateResult?> { tx ->
+                val bag = tx.get(ref).toObject(Bag::class.java)
+                if (bag == null || bag.ownerId != uid) {
+                    null
+                } else {
+                    val reserved = bag.quantityTotal - bag.quantityLeft
+                    when {
+                        quantity < reserved -> UpdateResult.QUANTITY_TOO_LOW
+                        // Reservaties bewaren een kopie van titel en ophaaluur: die mogen dan niet meer wijzigen
+                        reserved > 0 && (title != bag.title ||
+                            pickupStart != bag.pickupStart ||
+                            pickupEnd != bag.pickupEnd) -> UpdateResult.LOCKED
+                        else -> {
+                            tx.update(
+                                ref, mapOf(
+                                    "title" to title,
+                                    "description" to description,
+                                    "price" to price,
+                                    "originalValue" to originalValue,
+                                    "quantityTotal" to quantity,
+                                    "quantityLeft" to quantity - reserved,
+                                    "pickupStart" to pickupStart,
+                                    "pickupEnd" to pickupEnd,
+                                    "photoBase64" to photoBase64
+                                )
+                            )
+                            UpdateResult.OK
+                        }
+                    }
+                }
+            }.await()
+            when (result) {
+                UpdateResult.OK -> Unit
+                UpdateResult.QUANTITY_TOO_LOW -> throw BagError.QuantityTooLow
+                UpdateResult.LOCKED -> throw BagError.LockedByReservations
+                null -> throw BagError.Unknown
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw mapError(e)
+        }
+    }
+
+    /** H7: pakket offline halen (active = false) of weer online zetten. */
+    suspend fun setBagActive(bagId: String, active: Boolean) {
+        try {
+            bags.document(bagId).update("active", active).await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw mapError(e)
+        }
+    }
 
     private fun mapError(e: Exception): BagError = when {
         e is BagError -> e

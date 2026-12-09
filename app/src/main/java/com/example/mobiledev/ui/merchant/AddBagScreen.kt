@@ -56,6 +56,12 @@ fun AddBagScreen(
 
     val notSet = stringResource(R.string.time_not_set)
 
+    // H7: bestaand pakket nog aan het laden
+    if (state.isLoadingBag) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        return
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -63,7 +69,10 @@ fun AddBagScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(stringResource(R.string.add_bag_title), style = MaterialTheme.typography.headlineMedium)
+        Text(
+            stringResource(if (state.isEditing) R.string.edit_bag_title else R.string.add_bag_title),
+            style = MaterialTheme.typography.headlineMedium
+        )
 
         PhotoBox(
             preview = state.photoPreview,
@@ -137,7 +146,7 @@ fun AddBagScreen(
             if (state.isSaving) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             } else {
-                Text(stringResource(R.string.action_save_bag))
+                Text(stringResource(if (state.isEditing) R.string.action_save_changes else R.string.action_save_bag))
             }
         }
     }
