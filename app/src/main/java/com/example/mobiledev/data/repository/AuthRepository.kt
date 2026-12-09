@@ -9,6 +9,7 @@ import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
 sealed class AuthError : Exception() {
@@ -54,6 +55,18 @@ class AuthRepository(
         val uid = auth.currentUser?.uid ?: return null
         return try {
             fetchRole(uid)
+        } catch (e: Exception) {
+            throw mapError(e)
+        }
+    }
+
+    /** Profiel van de ingelogde gebruiker (naam, e-mail, rol), of null als er niemand ingelogd is. */
+    suspend fun getCurrentUser(): User? {
+        val uid = auth.currentUser?.uid ?: return null
+        return try {
+            db.collection("users").document(uid).get().await().toObject(User::class.java)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             throw mapError(e)
         }

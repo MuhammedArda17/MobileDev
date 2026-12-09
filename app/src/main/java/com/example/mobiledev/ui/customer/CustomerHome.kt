@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Icon
@@ -25,6 +26,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.mobiledev.R
+import com.example.mobiledev.ui.profile.ProfileScreen
 
 private data class CustomerTab(
     val route: String,
@@ -36,10 +38,11 @@ private val customerTabs = listOf(
     CustomerTab("discover", R.string.tab_discover, Icons.Default.Home),
     CustomerTab("map", R.string.tab_map, Icons.Default.Place),
     CustomerTab("orders", R.string.tab_orders, Icons.Default.ShoppingCart),
-    CustomerTab("favorites", R.string.tab_favorites, Icons.Default.Favorite)
+    CustomerTab("favorites", R.string.tab_favorites, Icons.Default.Favorite),
+    CustomerTab("profile", R.string.tab_profile, Icons.Default.Person) // extra: profiel + thema + uitloggen
 )
 
-/** Startscherm van de klant: bottom navigation met 4 tabbladen. */
+/** Startscherm van de klant: bottom navigation met de 4 tabbladen uit de opgave + Profiel. */
 @Composable
 fun CustomerHome(onLogout: () -> Unit) {
     val navController = rememberNavController()
@@ -91,6 +94,7 @@ fun CustomerHome(onLogout: () -> Unit) {
             }
             composable("orders") { OrdersScreen() }        // K10 + K11
             composable("favorites") { FavoritesScreen() }  // K12
+            composable("profile") { ProfileScreen(onLogout = onLogout) }
         }
     }
 }
