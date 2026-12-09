@@ -170,7 +170,7 @@ fun BagDetailScreen(
                     OutlinedButton(
                         onClick = viewModel::onDecreaseQuantity,
                         enabled = state.quantity > 1
-                    ) { Text("−") }
+                    ) { Text(stringResource(R.string.action_decrease)) }
                     Text(
                         state.quantity.toString(),
                         style = MaterialTheme.typography.titleLarge,
@@ -179,7 +179,7 @@ fun BagDetailScreen(
                     OutlinedButton(
                         onClick = viewModel::onIncreaseQuantity,
                         enabled = state.quantity < state.quantityLeft
-                    ) { Text("+") }
+                    ) { Text(stringResource(R.string.action_increase)) }
                 }
                 Button(
                     onClick = viewModel::reserve,
