@@ -3,6 +3,7 @@ package com.example.mobiledev.ui.customer
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.ImageBitmap
 import com.example.mobiledev.data.model.LatLon
+import com.example.mobiledev.data.model.StoreCategory
 
 /** Eén pakket in de lijst "Ontdekken", klaar om te tonen. */
 data class DiscoverBagItem(
@@ -27,6 +28,8 @@ data class DiscoverUiState(
     val showLocationRationale: Boolean = false,
     val locationPermanentlyDenied: Boolean = false,
     val isPickingOnMap: Boolean = false,   // K1: pin zetten als fallback
+    val maxDistanceKm: Int? = null,        // K6: null = alle afstanden
+    val category: StoreCategory? = null,   // K6: null = alle categorieën
     @StringRes val errorRes: Int? = null,          // fout bij het laden van pakketten
     @StringRes val locationMessageRes: Int? = null // melding over de locatie
 ) {

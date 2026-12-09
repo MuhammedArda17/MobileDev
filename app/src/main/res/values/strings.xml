@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Mobiledev</string>
+    <string name="app_name">Restje</string>
     <string name="error_password_empty">Vul een wachtwoord in</string>
     <string name="error_name_empty">Vul je naam in</string>
     <string name="error_password_short">Wachtwoord moet minstens 6 tekens hebben</string>
@@ -188,4 +188,33 @@
     <string name="info_marked_collected">Gemarkeerd als opgehaald ✓</string>
     <string name="error_code_length">Een ophaalcode heeft 6 tekens</string>
     <string name="error_code_not_found">Geen reservatie gevonden met deze code in jouw winkel</string>
+    <!-- K6: filters -->
+    <string name="filter_all_distances">Alle afstanden</string>
+    <string name="filter_km">≤ %1$d km</string>
+    <string name="filter_all_categories">Alle categorieën</string>
+    <string name="discover_empty_filtered">Geen pakketten gevonden met deze filters.</string>
+    <!-- H7: pakket aanpassen / offline halen -->
+    <string name="edit_bag_title">Pakket aanpassen</string>
+    <string name="action_save_changes">Wijzigingen opslaan</string>
+    <string name="action_edit_bag">Aanpassen</string>
+    <string name="action_take_offline">Offline halen</string>
+    <string name="action_put_online">Online zetten</string>
+    <string name="error_bag_quantity_below_reserved">Het aantal kan niet lager zijn dan wat al gereserveerd is</string>
+    <string name="error_bag_locked">Er zijn al reservaties: titel en ophaaluur kunnen niet meer gewijzigd worden.</string>
+
+    <string name="action_decrease">−</string>
+    <string name="action_increase">+</string>
+
+    <!-- Profiel + thema (G4) -->
+    <string name="tab_profile">Profiel</string>
+    <string name="profile_title">Mijn profiel</string>
+    <string name="profile_role">Rol</string>
+    <string name="profile_theme_title">Weergave</string>
+    <string name="theme_system">Zoals het toestel</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_dark">Donker</string>
+
+    <!-- Kaart: straal-slider -->
+    <string name="map_radius_label">Straal: %1$d km · %2$d winkels</string>
+    <string name="map_none_in_radius">Geen winkels binnen %1$d km, maak de straal groter</string>
 </resources>

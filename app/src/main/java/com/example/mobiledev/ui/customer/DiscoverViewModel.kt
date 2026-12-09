@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Locale
 import org.osmdroid.util.GeoPoint as OsmGeoPoint
+import com.example.mobiledev.data.model.StoreCategory
 
 /** ViewModel voor het tabblad "Ontdekken" (K1, K2, K3, K5). */
 class DiscoverViewModel(application: Application) : AndroidViewModel(application) {
@@ -47,6 +48,10 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
 
     // Aparte flow zodat de lijst opnieuw berekend wordt (afstand + sortering) bij een nieuwe locatie
     private val location = MutableStateFlow<LatLon?>(null)
+
+    private val maxDistanceFilter = MutableStateFlow<Int?>(null)
+
+    private val categoryFilter = MutableStateFlow<StoreCategory?>(null)
     private val photoCache = mutableMapOf<String, ImageBitmap?>()
     private var geocodeJob: Job? = null
 
@@ -60,8 +65,10 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
 
     private fun observeBags() {
         viewModelScope.launch {
-            combine(bagRepo.observeAvailableBags(), location, ticker()) { bags, loc, now ->
-                toItems(bags, loc, now)
+            combine(
+                bagRepo.observeAvailableBags(), location, ticker(), maxDistanceFilter, categoryFilter
+            ) { bags, loc, now, maxKm, cat ->
+                toItems(bags, loc, now, maxKm, cat)
             }
                 .flowOn(Dispatchers.Default) // sorteren en foto's decoderen niet op de main thread
                 .catch { _state.update { s -> s.copy(isLoading = false, errorRes = R.string.error_load_bags) } }
@@ -79,10 +86,17 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    private fun toItems(bags: List<Bag>, loc: LatLon?, now: Long): List<DiscoverBagItem> {
+    private fun toItems(
+        bags: List<Bag>,
+        loc: LatLon?,
+        now: Long,
+        maxKm: Int?,
+        category: StoreCategory?
+    ): List<DiscoverBagItem> {
         val here = loc?.let { OsmGeoPoint(it.lat, it.lon) }
         return bags
             .filter { it.active && it.quantityLeft > 0 && (it.pickupEnd?.toDate()?.time ?: 0L) > now }
+            .filter { category == null || it.category == category.value } // K6: categorie
             .map { bag ->
                 val bagLocation = bag.location
                 val distanceKm = if (here != null && bagLocation != null) {
@@ -103,7 +117,11 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
                     }
                 )
             }
-            .sortedWith(compareBy(nullsLast<Double>()) { it.distanceKm }) // dichtstbij eerst
+            .filter { item ->                                              // K6: afstand
+                val km = item.distanceKm
+                maxKm == null || km == null || km <= maxKm
+            }
+            .sortedWith(compareBy(nullsLast<Double>()) { it.distanceKm })
     }
 
     private fun Timestamp?.toTimeText(): String =
@@ -192,5 +210,17 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
                 _state.update { it.copy(locationMessageRes = message) }
             }
         }
+    }
+
+    // ---------- Filters (K6) ----------
+
+    fun onMaxDistanceSelected(km: Int?) {
+        maxDistanceFilter.value = km
+        _state.update { it.copy(maxDistanceKm = km) }
+    }
+
+    fun onCategorySelected(category: StoreCategory?) {
+        categoryFilter.value = category
+        _state.update { it.copy(category = category) }
     }
 }

@@ -26,6 +26,10 @@ import com.example.mobiledev.data.model.LatLon
 import com.example.mobiledev.ui.location.openAppSettings
 import com.example.mobiledev.ui.location.rememberLocationPermissionRequest
 import com.example.mobiledev.ui.map.OsmMap
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.example.mobiledev.data.model.StoreCategory
+import com.example.mobiledev.ui.common.labelRes
 
 /** Tabblad "Ontdekken": "Pakketten in de buurt van {gemeente}" + lijst (K1-K3). */
 @Composable
@@ -92,6 +96,12 @@ fun DiscoverScreen(
             onOpenSettings = { openAppSettings(context) }
         )
 
+        FilterSection(
+            state = state,
+            onDistance = viewModel::onMaxDistanceSelected,
+            onCategory = viewModel::onCategorySelected
+        )
+
         // K3: lijst
         Box(Modifier.weight(1f).fillMaxWidth()) {
             val errorRes = state.errorRes
@@ -101,7 +111,11 @@ fun DiscoverScreen(
                     Text(stringResource(errorRes), color = MaterialTheme.colorScheme.error)
                 }
                 state.bags.isEmpty() -> CenteredBox {
-                    Text(stringResource(R.string.discover_empty), textAlign = TextAlign.Center)
+                    val filtered = state.maxDistanceKm != null || state.category != null
+                    Text(
+                        stringResource(if (filtered) R.string.discover_empty_filtered else R.string.discover_empty),
+                        textAlign = TextAlign.Center
+                    )
                 }
                 else -> LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -249,6 +263,55 @@ private fun DiscoverBagCard(bag: DiscoverBagItem, onClick: () -> Unit) {
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+private val DISTANCE_OPTIONS_KM = listOf(1, 5, 10)
+
+/** K6: filter op maximale afstand (enkel met locatie) en op categorie. */
+@Composable
+private fun FilterSection(
+    state: DiscoverUiState,
+    onDistance: (Int?) -> Unit,
+    onCategory: (StoreCategory?) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (state.location != null) {
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = state.maxDistanceKm == null,
+                    onClick = { onDistance(null) },
+                    label = { Text(stringResource(R.string.filter_all_distances)) }
+                )
+                DISTANCE_OPTIONS_KM.forEach { km ->
+                    FilterChip(
+                        selected = state.maxDistanceKm == km,
+                        onClick = { onDistance(km) },
+                        label = { Text(stringResource(R.string.filter_km, km)) }
+                    )
+                }
+            }
+        }
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = state.category == null,
+                onClick = { onCategory(null) },
+                label = { Text(stringResource(R.string.filter_all_categories)) }
+            )
+            StoreCategory.entries.forEach { category ->
+                FilterChip(
+                    selected = state.category == category,
+                    onClick = { onCategory(category) },
+                    label = { Text(stringResource(category.labelRes())) }
+                )
             }
         }
     }

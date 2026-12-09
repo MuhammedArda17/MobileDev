@@ -23,6 +23,7 @@ import com.example.mobiledev.data.model.StoreCategory
 import com.example.mobiledev.ui.location.openAppSettings
 import com.example.mobiledev.ui.location.rememberLocationPermissionRequest
 import com.example.mobiledev.ui.map.OsmMap
+import com.example.mobiledev.ui.common.labelRes
 
 /** Scherm "Mijn winkel" (H1 + H2): naam, categorie, pin op de kaart, automatisch adres. */
 @Composable
@@ -183,13 +184,3 @@ fun MyStoreScreen(
     }
 }
 
-/** Welke tekst (uit strings.xml) hoort bij welke categorie. */
-@StringRes
-private fun StoreCategory.labelRes(): Int = when (this) {
-    StoreCategory.BAKER -> R.string.category_baker
-    StoreCategory.SUPERMARKET -> R.string.category_supermarket
-    StoreCategory.RESTAURANT -> R.string.category_restaurant
-    StoreCategory.BUTCHER -> R.string.category_butcher
-    StoreCategory.GREENGROCER -> R.string.category_greengrocer
-    StoreCategory.OTHER -> R.string.category_other
-}
