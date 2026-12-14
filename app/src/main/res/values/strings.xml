@@ -192,7 +192,9 @@
     <string name="filter_all_distances">Alle afstanden</string>
     <string name="filter_km">≤ %1$d km</string>
     <string name="filter_all_categories">Alle categorieën</string>
-    <string name="discover_empty_filtered">Geen pakketten gevonden met deze filters.</string>
+    <string name="discover_empty_filtered">Geen pakketten gevonden met deze filters of zoekterm.</string>
+    <string name="discover_search_hint">Zoek op pakket of winkel</string>
+    <string name="action_clear_search">Zoekterm wissen</string>
     <!-- H7: pakket aanpassen / offline halen -->
     <string name="edit_bag_title">Pakket aanpassen</string>
     <string name="action_save_changes">Wijzigingen opslaan</string>
