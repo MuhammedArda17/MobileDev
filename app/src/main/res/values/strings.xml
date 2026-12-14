@@ -193,6 +193,8 @@
     <string name="filter_km">≤ %1$d km</string>
     <string name="filter_all_categories">Alle categorieën</string>
     <string name="discover_empty_filtered">Geen pakketten gevonden met deze filters of zoekterm.</string>
+    <string name="action_route">Route naar de winkel</string>
+    <string name="error_no_maps_app">Er is geen kaarten-app of browser om de route te tonen.</string>
     <string name="discover_search_hint">Zoek op pakket of winkel</string>
     <string name="action_clear_search">Zoekterm wissen</string>
     <!-- H7: pakket aanpassen / offline halen -->
