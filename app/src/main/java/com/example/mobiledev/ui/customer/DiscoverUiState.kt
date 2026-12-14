@@ -30,9 +30,13 @@ data class DiscoverUiState(
     val isPickingOnMap: Boolean = false,   // K1: pin zetten als fallback
     val maxDistanceKm: Int? = null,        // K6: null = alle afstanden
     val category: StoreCategory? = null,   // K6: null = alle categorieën
+    val searchQuery: String = "",          // extra: zoeken op titel, winkel of beschrijving
     @StringRes val errorRes: Int? = null,          // fout bij het laden van pakketten
     @StringRes val locationMessageRes: Int? = null // melding over de locatie
 ) {
+    /** Staat er een filter of zoekterm aan? (dan tonen we een andere "lege lijst"-melding) */
+    val hasFilters: Boolean get() = maxDistanceKm != null || category != null || searchQuery.isNotBlank()
+
     companion object {
         val DEFAULT_CENTER = LatLon(51.2194, 4.4025) // Antwerpen
     }
