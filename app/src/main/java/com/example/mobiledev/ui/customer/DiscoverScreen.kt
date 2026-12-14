@@ -30,6 +30,11 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import com.example.mobiledev.data.model.StoreCategory
 import com.example.mobiledev.ui.common.labelRes
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.ui.text.input.ImeAction
 
 /** Tabblad "Ontdekken": "Pakketten in de buurt van {gemeente}" + lijst (K1-K3). */
 @Composable
@@ -96,6 +101,12 @@ fun DiscoverScreen(
             onOpenSettings = { openAppSettings(context) }
         )
 
+        SearchField(
+            query = state.searchQuery,
+            onQueryChange = viewModel::onSearchQueryChange,
+            onClear = viewModel::onClearSearch
+        )
+
         FilterSection(
             state = state,
             onDistance = viewModel::onMaxDistanceSelected,
@@ -111,9 +122,8 @@ fun DiscoverScreen(
                     Text(stringResource(errorRes), color = MaterialTheme.colorScheme.error)
                 }
                 state.bags.isEmpty() -> CenteredBox {
-                    val filtered = state.maxDistanceKm != null || state.category != null
                     Text(
-                        stringResource(if (filtered) R.string.discover_empty_filtered else R.string.discover_empty),
+                        stringResource(if (state.hasFilters) R.string.discover_empty_filtered else R.string.discover_empty),
                         textAlign = TextAlign.Center
                     )
                 }
@@ -266,6 +276,29 @@ private fun DiscoverBagCard(bag: DiscoverBagItem, onClick: () -> Unit) {
             }
         }
     }
+}
+
+/** Extra feature: zoekbalk boven de filters. */
+@Composable
+private fun SearchField(query: String, onQueryChange: (String) -> Unit, onClear: () -> Unit) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = { Text(stringResource(R.string.discover_search_hint)) },
+        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = onClear) {
+                    Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.action_clear_search))
+                }
+            }
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp)
+    )
 }
 
 private val DISTANCE_OPTIONS_KM = listOf(1, 5, 10)
