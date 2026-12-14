@@ -49,9 +49,8 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
     // Aparte flow zodat de lijst opnieuw berekend wordt (afstand + sortering) bij een nieuwe locatie
     private val location = MutableStateFlow<LatLon?>(null)
 
-    private val maxDistanceFilter = MutableStateFlow<Int?>(null)
-
-    private val categoryFilter = MutableStateFlow<StoreCategory?>(null)
+    // K6 + zoekbalk: alle filters samen in één flow
+    private val filters = MutableStateFlow(DiscoverFilters())
     private val photoCache = mutableMapOf<String, ImageBitmap?>()
     private var geocodeJob: Job? = null
 
@@ -66,9 +65,9 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
     private fun observeBags() {
         viewModelScope.launch {
             combine(
-                bagRepo.observeAvailableBags(), location, ticker(), maxDistanceFilter, categoryFilter
-            ) { bags, loc, now, maxKm, cat ->
-                toItems(bags, loc, now, maxKm, cat)
+                bagRepo.observeAvailableBags(), location, ticker(), filters
+            ) { bags, loc, now, f ->
+                toItems(bags, loc, now, f)
             }
                 .flowOn(Dispatchers.Default) // sorteren en foto's decoderen niet op de main thread
                 .catch { _state.update { s -> s.copy(isLoading = false, errorRes = R.string.error_load_bags) } }
@@ -90,13 +89,14 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
         bags: List<Bag>,
         loc: LatLon?,
         now: Long,
-        maxKm: Int?,
-        category: StoreCategory?
+        filters: DiscoverFilters
     ): List<DiscoverBagItem> {
         val here = loc?.let { OsmGeoPoint(it.lat, it.lon) }
+        val maxKm = filters.maxDistanceKm
         return bags
             .filter { it.active && it.quantityLeft > 0 && (it.pickupEnd?.toDate()?.time ?: 0L) > now }
-            .filter { category == null || it.category == category.value } // K6: categorie
+            .filter { filters.category == null || it.category == filters.category.value } // K6: categorie
+            .filter { it.matchesSearch(filters.searchQuery) }                            // extra: zoekbalk
             .map { bag ->
                 val bagLocation = bag.location
                 val distanceKm = if (here != null && bagLocation != null) {
@@ -215,12 +215,41 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
     // ---------- Filters (K6) ----------
 
     fun onMaxDistanceSelected(km: Int?) {
-        maxDistanceFilter.value = km
+        filters.update { it.copy(maxDistanceKm = km) }
         _state.update { it.copy(maxDistanceKm = km) }
     }
 
     fun onCategorySelected(category: StoreCategory?) {
-        categoryFilter.value = category
+        filters.update { it.copy(category = category) }
         _state.update { it.copy(category = category) }
     }
+
+    // ---------- Zoekbalk (extra feature) ----------
+
+    /** Elke letter die de klant typt: de lijst filtert meteen mee. */
+    fun onSearchQueryChange(query: String) {
+        filters.update { it.copy(searchQuery = query) }
+        _state.update { it.copy(searchQuery = query) }
+    }
+
+    fun onClearSearch() = onSearchQueryChange("")
+}
+
+/** De gekozen filters in "Ontdekken" (K6 + zoekbalk). */
+data class DiscoverFilters(
+    val maxDistanceKm: Int? = null,
+    val category: StoreCategory? = null,
+    val searchQuery: String = ""
+)
+
+/**
+ * Zoekbalk: past het pakket bij wat de klant typte?
+ * We zoeken in titel, winkelnaam en beschrijving, zonder op hoofdletters te letten.
+ * Meerdere woorden ("brood centrum") moeten allemaal ergens voorkomen.
+ */
+fun Bag.matchesSearch(query: String): Boolean {
+    val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    if (words.isEmpty()) return true
+    val text = "$title $storeName $description".lowercase()
+    return words.all { it in text }
 }
