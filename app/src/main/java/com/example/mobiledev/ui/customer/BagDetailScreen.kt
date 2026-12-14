@@ -28,6 +28,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobiledev.R
 import com.example.mobiledev.ui.map.OsmMap
+import com.example.mobiledev.ui.map.openRouteToStore
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.ui.platform.LocalContext
 
 /** Detailscherm van een pakket (K7) met aantal kiezen en "Reserveer" (K8) en de ophaalcode (K9). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,6 +41,7 @@ fun BagDetailScreen(
     viewModel: BagDetailViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     // K9: na het reserveren de ophaalcode tonen
     state.reservedCode?.let { code ->
@@ -159,6 +163,18 @@ fun BagDetailScreen(
                         .height(160.dp)
                         .clip(RoundedCornerShape(12.dp))
                 )
+                // Extra feature: route naar de winkel in een kaarten-app
+                OutlinedButton(
+                    onClick = {
+                        val opened = openRouteToStore(context, location, state.storeName)
+                        if (!opened) viewModel.onRouteAppMissing()
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.Place, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.action_route))
+                }
             }
 
             HorizontalDivider()
