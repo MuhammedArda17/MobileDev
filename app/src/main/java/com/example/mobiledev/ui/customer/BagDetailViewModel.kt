@@ -190,6 +190,9 @@ class BagDetailViewModel(
     /** Het venster met de ophaalcode werd gesloten. */
     fun onCodeDialogClosed() = _state.update { it.copy(reservedCode = null, quantity = 1) }
 
+    /** Extra feature "Route": er is geen app gevonden om de route te openen. */
+    fun onRouteAppMissing() = _state.update { it.copy(errorRes = R.string.error_no_maps_app) }
+
     private fun Timestamp?.toTimeText(): String =
         this?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(it.toDate()) } ?: "--:--"
 }
