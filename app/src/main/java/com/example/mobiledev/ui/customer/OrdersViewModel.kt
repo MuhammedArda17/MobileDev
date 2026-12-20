@@ -9,12 +9,15 @@ import com.example.mobiledev.data.local.CachedReservation
 import com.example.mobiledev.data.model.ReservationStatus
 import com.example.mobiledev.data.repository.ReservationError
 import com.example.mobiledev.data.repository.ReservationRepository
+import com.example.mobiledev.data.repository.ReviewError
+import com.example.mobiledev.data.repository.ReviewRepository
 import com.example.mobiledev.util.NetworkUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
@@ -31,6 +34,8 @@ class OrdersViewModel(application: Application) : AndroidViewModel(application) 
 
     private val repo = ReservationRepository(AppDatabase.getInstance(application).cachedReservationDao())
 
+    private val reviewRepo = ReviewRepository()
+
     private val _state = MutableStateFlow(OrdersUiState())
     val state: StateFlow<OrdersUiState> = _state.asStateFlow()
 
@@ -42,9 +47,13 @@ class OrdersViewModel(application: Application) : AndroidViewModel(application) 
     /** Room -> scherm (werkt ook zonder internet). Elke 30 s opnieuw indelen in actief/vroeger. */
     private fun observeRoom() {
         viewModelScope.launch {
-            combine(repo.observeCachedOrders(), ticker()) { orders, now -> orders to now }
-                .collect { (orders, now) ->
-                    val items = orders.map { it.toItem(now) }
+            // Ook de beoordelingen volgen: zo verdwijnt de knop "Beoordeel" meteen na het versturen
+            val reviewed = reviewRepo.observeMyReviewedIds().catch { emit(emptySet()) }
+            combine(repo.observeCachedOrders(), ticker(), reviewed) { orders, now, reviewedIds ->
+                Triple(orders, now, reviewedIds)
+            }
+                .collect { (orders, now, reviewedIds) ->
+                    val items = orders.map { it.toItem(now, reviewedIds) }
                     _state.update {
                         it.copy(
                             isLoading = false,
@@ -78,7 +87,7 @@ class OrdersViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    private fun CachedReservation.toItem(now: Long): OrderItem {
+    private fun CachedReservation.toItem(now: Long, reviewedIds: Set<String>): OrderItem {
         val status = ReservationStatus.fromValue(status)
         return OrderItem(
             // Actief = nog gereserveerd en het ophaalvenster is nog niet voorbij
@@ -92,12 +101,51 @@ class OrdersViewModel(application: Application) : AndroidViewModel(application) 
             pickupStart = format("HH:mm", pickupStart),
             pickupEnd = format("HH:mm", pickupEnd),
             status = status,
-            canCancel = status == ReservationStatus.RESERVED && now < pickupStart
+            canCancel = status == ReservationStatus.RESERVED && now < pickupStart,
+            canReview = status == ReservationStatus.COLLECTED && id !in reviewedIds,
+            isReviewed = status == ReservationStatus.COLLECTED && id in reviewedIds
         )
     }
 
     private fun format(pattern: String, millis: Long): String =
         if (millis == 0L) "--" else SimpleDateFormat(pattern, Locale.getDefault()).format(Date(millis))
+
+    // --- Beoordelen (extra feature) ---
+
+    fun onReviewClick(id: String) =
+        _state.update { it.copy(reviewOrderId = id, reviewRating = 0, reviewComment = "", messageRes = null) }
+
+    fun onReviewDismiss() = _state.update { it.copy(reviewOrderId = null) }
+
+    fun onReviewRatingChange(stars: Int) = _state.update { it.copy(reviewRating = stars) }
+
+    fun onReviewCommentChange(text: String) =
+        _state.update { it.copy(reviewComment = text.take(ReviewRepository.MAX_COMMENT_LENGTH)) }
+
+    fun onReviewSubmit() {
+        val current = _state.value
+        val id = current.reviewOrderId ?: return
+        if (current.reviewRating !in 1..5 || current.isSubmittingReview) return
+        if (!NetworkUtils.isOnline(getApplication<Application>())) {
+            _state.update { it.copy(reviewOrderId = null, messageRes = R.string.error_no_internet) }
+            return
+        }
+        _state.update { it.copy(isSubmittingReview = true) }
+        viewModelScope.launch {
+            try {
+                reviewRepo.submit(id, current.reviewRating, current.reviewComment.trim())
+                _state.update { it.copy(isSubmittingReview = false, reviewOrderId = null, messageRes = R.string.info_review_sent) }
+            } catch (e: ReviewError) {
+                val message = when (e) {
+                    ReviewError.NotCollected -> R.string.error_review_not_collected
+                    ReviewError.Network -> R.string.error_no_internet
+                    ReviewError.NotLoggedIn -> R.string.error_not_logged_in
+                    ReviewError.Unknown -> R.string.error_review_failed
+                }
+                _state.update { it.copy(isSubmittingReview = false, reviewOrderId = null, messageRes = message) }
+            }
+        }
+    }
 
     // --- Annuleren (K11) ---
 

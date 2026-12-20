@@ -1,6 +1,7 @@
 package com.example.mobiledev.ui.customer
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,6 +34,46 @@ fun OrdersScreen(viewModel: OrdersViewModel = viewModel()) {
             },
             dismissButton = {
                 TextButton(onClick = viewModel::onCancelDismiss) { Text(stringResource(R.string.action_keep_order)) }
+            }
+        )
+    }
+
+    // Extra feature: beoordeel de winkel met 1 tot 5 sterren
+    if (state.reviewOrderId != null) {
+        AlertDialog(
+            onDismissRequest = viewModel::onReviewDismiss,
+            title = { Text(stringResource(R.string.review_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row {
+                        for (star in 1..5) {
+                            Text(
+                                if (star <= state.reviewRating) "★" else "☆",
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .clickable { viewModel.onReviewRatingChange(star) }
+                                    .padding(4.dp)
+                            )
+                        }
+                    }
+                    OutlinedTextField(
+                        value = state.reviewComment,
+                        onValueChange = viewModel::onReviewCommentChange,
+                        placeholder = { Text(stringResource(R.string.review_comment_hint)) },
+                        minLines = 2,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = viewModel::onReviewSubmit,
+                    enabled = state.reviewRating in 1..5 && !state.isSubmittingReview
+                ) { Text(stringResource(R.string.action_send_review)) }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::onReviewDismiss) { Text(stringResource(R.string.action_close)) }
             }
         )
     }
@@ -78,14 +119,15 @@ fun OrdersScreen(viewModel: OrdersViewModel = viewModel()) {
                         OrderCard(
                             order = order,
                             isCancelling = state.cancellingId == order.id,
-                            onCancel = { viewModel.onCancelClick(order.id) }
+                            onCancel = { viewModel.onCancelClick(order.id) },
+                            onReview = { viewModel.onReviewClick(order.id) }
                         )
                     }
                 }
                 if (state.past.isNotEmpty()) {
                     item { SectionTitle(R.string.orders_past) }
                     items(state.past, key = { it.id }) { order ->
-                        OrderCard(order = order, isCancelling = false, onCancel = {})
+                        OrderCard(order = order, isCancelling = false, onCancel = {}, onReview = { viewModel.onReviewClick(order.id) })
                     }
                 }
             }
@@ -99,7 +141,7 @@ private fun SectionTitle(@StringRes textRes: Int) {
 }
 
 @Composable
-private fun OrderCard(order: OrderItem, isCancelling: Boolean, onCancel: () -> Unit) {
+private fun OrderCard(order: OrderItem, isCancelling: Boolean, onCancel: () -> Unit, onReview: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -120,6 +162,14 @@ private fun OrderCard(order: OrderItem, isCancelling: Boolean, onCancel: () -> U
                 Spacer(Modifier.height(4.dp))
                 Text(stringResource(R.string.order_code_label), style = MaterialTheme.typography.labelMedium)
                 PickupCode(order.pickupCode)
+            }
+
+            // Extra feature: beoordelen nadat het pakket opgehaald is
+            if (order.canReview) {
+                TextButton(onClick = onReview) { Text(stringResource(R.string.action_review)) }
+            }
+            if (order.isReviewed) {
+                Text(stringResource(R.string.review_done), style = MaterialTheme.typography.bodySmall)
             }
 
             if (order.canCancel) {

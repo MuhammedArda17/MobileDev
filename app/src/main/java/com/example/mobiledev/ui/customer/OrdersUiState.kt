@@ -15,7 +15,9 @@ data class OrderItem(
     val pickupEnd: String,     // "18:30"
     val status: ReservationStatus,
     val isActive: Boolean,     // gereserveerd en het ophaalvenster is nog niet voorbij
-    val canCancel: Boolean     // K11: enkel zolang het ophaalvenster niet begonnen is
+    val canCancel: Boolean,    // K11: enkel zolang het ophaalvenster niet begonnen is
+    val canReview: Boolean,    // extra: opgehaald en nog niet beoordeeld
+    val isReviewed: Boolean    // extra: al beoordeeld
 )
 
 data class OrdersUiState(
@@ -25,5 +27,9 @@ data class OrdersUiState(
     val isOffline: Boolean = false,              // we tonen de bewaarde kopie uit Room
     val cancellingId: String? = null,            // welke bestelling wordt nu geannuleerd
     val confirmCancelId: String? = null,         // venster "Zeker annuleren?" tonen
+    val reviewOrderId: String? = null,           // extra: venster "Beoordeel" tonen voor deze bestelling
+    val reviewRating: Int = 0,                   // gekozen sterren (0 = nog niets gekozen)
+    val reviewComment: String = "",
+    val isSubmittingReview: Boolean = false,
     @StringRes val messageRes: Int? = null
 )
