@@ -36,6 +36,7 @@ class ProfileViewModel(
         }
     }
 
+    /** Haalt naam, e-mail en rol van de ingelogde gebruiker op en zet ze in de toestand. */
     private fun loadProfile() {
         viewModelScope.launch {
             try {

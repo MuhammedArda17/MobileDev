@@ -12,6 +12,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.mobiledev.R
 
+/** Scherm om een mail te vragen waarmee je je wachtwoord herstelt. */
 @Composable
 fun ForgotPasswordScreen(
     state: AuthUiState,

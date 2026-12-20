@@ -10,6 +10,7 @@ import com.google.firebase.firestore.GeoPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
+/** Fouten bij het opslaan en laden van een winkel. */
 sealed class StoreError : Exception() {
     object NotLoggedIn : StoreError()
     object Network : StoreError()
@@ -72,6 +73,7 @@ class StoreRepository(
         }
     }
 
+    /** Zet Firestore- en netwerkfouten om naar een StoreError. */
     private fun mapError(e: Exception): StoreError = when {
         e is StoreError -> e
         e is FirebaseNetworkException -> StoreError.Network

@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.example.mobiledev.R
 import com.example.mobiledev.data.model.UserRole
 
+/** Scherm om te registreren: naam, e-mailadres, wachtwoord en de keuze klant of handelaar. */
 @Composable
 fun RegisterScreen(
     state: AuthUiState,
@@ -89,6 +90,7 @@ fun RegisterScreen(
     }
 }
 
+/** Eén keuze (radioknop met tekst) voor de rol klant of handelaar. */
 @Composable
 private fun RoleOption(
     option: UserRole,

@@ -32,6 +32,7 @@ enum class ReservationStatus(val value: String) {
     CANCELLED("cancelled");
 
     companion object {
+        /** Zet de tekst uit Firestore om naar een status. Onbekend of leeg: RESERVED. */
         fun fromValue(value: String?): ReservationStatus = entries.firstOrNull { it.value == value } ?: RESERVED
     }
 }

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.tasks.await
 import java.security.SecureRandom
 
+/** Fouten bij reserveren en annuleren. De ViewModel zet ze om naar een tekst voor de gebruiker. */
 sealed class ReservationError : Exception() {
     object NotLoggedIn : ReservationError()
     object NotAvailable : ReservationError()   // pakket offline of ophaalvenster voorbij
@@ -137,6 +138,7 @@ class ReservationRepository(
         }
     }
 
+    /** Zet een reservatie uit Firestore om naar de kopie die in Room bewaard wordt. */
     private fun Reservation.toCached() = CachedReservation(
         id = id,
         customerId = customerId,

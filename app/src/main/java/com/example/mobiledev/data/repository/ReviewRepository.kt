@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.tasks.await
 
+/** Wat er mis kan gaan bij het beoordelen. De ViewModel zet elke fout om naar een tekst voor de gebruiker. */
 sealed class ReviewError : Exception() {
     object NotLoggedIn : ReviewError()
     object NotCollected : ReviewError()   // enkel opgehaalde bestellingen kan je beoordelen

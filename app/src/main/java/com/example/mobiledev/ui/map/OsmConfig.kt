@@ -34,6 +34,7 @@ object OsmConfig {
         )
     )
 
+    /** Stelt OSMDroid in: een eigen User-Agent (verplicht) en de map voor de kaartcache. */
     fun init(context: Context) {
         val config = Configuration.getInstance()
         config.load(context, context.getSharedPreferences("osmdroid", Context.MODE_PRIVATE))

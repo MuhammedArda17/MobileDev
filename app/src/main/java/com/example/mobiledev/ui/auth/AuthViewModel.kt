@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** ViewModel voor inloggen, registreren, wachtwoord herstellen en uitloggen. Controleert eerst de invoer en roept daarna de AuthRepository aan. */
 class AuthViewModel(
     private val repo: AuthRepository = AuthRepository()
 ) : ViewModel() {
@@ -24,6 +25,7 @@ class AuthViewModel(
         checkSession()
     }
 
+    /** Bij het opstarten: is er al iemand ingelogd? Dan gaat de app meteen naar het juiste startscherm. */
     private fun checkSession() = viewModelScope.launch {
         try {
             val role = repo.getCurrentRole()
@@ -34,6 +36,7 @@ class AuthViewModel(
         }
     }
 
+    /** Inloggen, na controle van het e-mailadres en het wachtwoord. */
     fun login(email: String, password: String) {
         if (!validateEmail(email)) return
         if (password.isBlank()) return setError(R.string.error_password_empty)
@@ -41,6 +44,7 @@ class AuthViewModel(
         launchAuth { repo.login(email.trim(), password) }
     }
 
+    /** Registreren, na controle van naam, e-mailadres en wachtwoord (minstens 6 tekens). */
     fun register(name: String, email: String, password: String, role: UserRole) {
         if (name.isBlank()) return setError(R.string.error_name_empty)
         if (!validateEmail(email)) return
@@ -49,6 +53,7 @@ class AuthViewModel(
         launchAuth { repo.register(name.trim(), email.trim(), password, role) }
     }
 
+    /** Stuurt een mail om het wachtwoord te herstellen, na controle van het e-mailadres. */
     fun resetPassword(email: String) {
         if (!validateEmail(email)) return
         viewModelScope.launch {
@@ -62,13 +67,16 @@ class AuthViewModel(
         }
     }
 
+    /** Uitloggen en de toestand leegmaken. */
     fun logout() {
         repo.logout()
         _state.update { AuthUiState(isCheckingSession = false) }
     }
 
+    /** Verwijdert de fout- en infomelding van het scherm. */
     fun clearMessages() = _state.update { it.copy(errorRes = null, infoRes = null) }
 
+    /** Gemeenschappelijk deel van inloggen en registreren: laadindicator aan, uitvoeren, daarna de rol of een fout in de toestand zetten. */
     private fun launchAuth(block: suspend () -> UserRole) = viewModelScope.launch {
         _state.update { it.copy(isLoading = true, errorRes = null) }
         try {
@@ -79,14 +87,17 @@ class AuthViewModel(
         }
     }
 
+    /** Is het e-mailadres geldig? Zo niet, dan komt er een foutmelding in de toestand. */
     private fun validateEmail(email: String): Boolean {
         val ok = Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
         if (!ok) setError(R.string.error_email_invalid)
         return ok
     }
 
+    /** Zet een foutmelding in de toestand. */
     private fun setError(res: Int) = _state.update { it.copy(errorRes = res) }
 
+    /** Zet een AuthError om naar de tekst die de gebruiker ziet. */
     private fun AuthError.toStringRes(): Int = when (this) {
         AuthError.InvalidCredentials -> R.string.error_invalid_credentials
         AuthError.EmailInUse -> R.string.error_email_in_use

@@ -71,6 +71,7 @@ object ImageUtils {
         }
     }
 
+    /** Verkleint een foto zodat de langste zijde niet groter is dan MAX_SIDE. Zo blijft het Firestore-document klein. */
     private fun scaleDown(bitmap: Bitmap): Bitmap {
         val scale = MAX_SIDE.toFloat() / maxOf(bitmap.width, bitmap.height)
         if (scale >= 1f) return bitmap // is al klein genoeg
@@ -96,6 +97,7 @@ object ImageUtils {
         0f
     }
 
+    /** Draait een foto het opgegeven aantal graden zodat ze rechtop staat. */
     private fun rotate(bitmap: Bitmap, degrees: Float): Bitmap {
         if (degrees == 0f) return bitmap
         val matrix = Matrix().apply { postRotate(degrees) }

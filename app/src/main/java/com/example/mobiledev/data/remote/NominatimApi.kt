@@ -7,6 +7,7 @@ import retrofit2.http.Query
 /** Retrofit-interface voor de /reverse endpoint van Nominatim. */
 interface NominatimApi {
 
+    /** Zoekt het adres bij coördinaten (reverse geocoding) bij OpenStreetMap Nominatim. */
     @GET("reverse")
     suspend fun reverse(
         @Query("lat") lat: Double,
@@ -24,6 +25,7 @@ data class NominatimResponse(
     val address: NominatimAddress?
 )
 
+/** Het adresdeel van het antwoord van Nominatim: straat, huisnummer, postcode en gemeente. */
 data class NominatimAddress(
     val road: String?,
     @SerializedName("house_number") val houseNumber: String?,

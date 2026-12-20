@@ -16,16 +16,21 @@ import androidx.room.RoomDatabase
     version = 2, // week 6: twee tabellen bij -> versie omhoog
     exportSchema = false
 )
+/** De lokale Room-database (SQLite) van de app met drie tabellen: bewaarde adressen, favoriete winkels en bewaarde bestellingen. */
 abstract class AppDatabase : RoomDatabase() {
 
+    /** Toegang tot de tabel met bewaarde adressen. */
     abstract fun cachedAddressDao(): CachedAddressDao
+    /** Toegang tot de tabel met favoriete winkels. */
     abstract fun favoriteStoreDao(): FavoriteStoreDao
+    /** Toegang tot de tabel met bewaarde bestellingen. */
     abstract fun cachedReservationDao(): CachedReservationDao
 
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
+        /** Geeft de enige database van de app. De eerste keer wordt ze aangemaakt (thread-safe), daarna krijg je steeds dezelfde. */
         fun getInstance(context: Context): AppDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(

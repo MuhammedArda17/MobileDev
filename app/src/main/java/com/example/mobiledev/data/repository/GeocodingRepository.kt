@@ -11,6 +11,7 @@ import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 import java.util.Locale
 
+/** Fouten bij het opzoeken van een adres: geen internet of geen adres gevonden. */
 sealed class GeocodingError : Exception() {
     object Network : GeocodingError()
     object NotFound : GeocodingError()
@@ -26,6 +27,7 @@ class GeocodingRepository(
     private val api: NominatimApi = NominatimClient.api
 ) {
 
+    /** Zoekt het adres bij coördinaten. Eerst kijken we in de cache in Room (coördinaten afgerond op 4 decimalen, ongeveer 10 meter), anders vragen we het aan Nominatim en bewaren we het antwoord. */
     suspend fun reverse(lat: Double, lon: Double): CachedAddress {
         // Afronden op 4 decimalen (≈ 10 m). Locale.US zodat er een punt staat en geen komma.
         val key = "%.4f,%.4f".format(Locale.US, lat, lon)

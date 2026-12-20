@@ -29,6 +29,7 @@ enum class StoreCategory(val value: String) {
     OTHER("andere");
 
     companion object {
+        /** Zet de tekst uit Firestore om naar een categorie. Onbekend of leeg: null. */
         fun fromValue(value: String?): StoreCategory? = entries.firstOrNull { it.value == value }
     }
 }

@@ -14,6 +14,7 @@ object CustomerLocation {
     private val _current = MutableStateFlow<LatLon?>(null)
     val current: StateFlow<LatLon?> = _current.asStateFlow()
 
+    /** Bewaart de locatie van de klant, zodat Ontdekken en Kaart dezelfde locatie gebruiken. */
     fun set(point: LatLon) {
         _current.value = point
     }

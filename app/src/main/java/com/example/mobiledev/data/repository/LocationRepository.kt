@@ -15,6 +15,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
+/** Waarom er geen locatie is: geen toestemming, locatie staat uit of er is geen signaal. */
 sealed class LocationError : Exception() {
     object NoPermission : LocationError() // gebruiker heeft geen toestemming gegeven
     object Disabled : LocationError()     // locatie staat uit op het toestel
@@ -84,6 +85,7 @@ class LocationRepository(private val context: Context) {
             }
         }
 
+    /** Heeft de app deze locatietoestemming gekregen? */
     private fun isGranted(permission: String): Boolean =
         ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 }

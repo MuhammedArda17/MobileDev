@@ -25,6 +25,7 @@ import com.example.mobiledev.ui.customer.CustomerHome
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 
+/** Alle schermen (routes) van de app als constanten, zodat er nergens tikfouten in de tekst staan. */
 object Routes {
     const val LOGIN = "login"
     const val REGISTER = "register"
@@ -39,9 +40,11 @@ object Routes {
 
     const val EDIT_BAG = "edit_bag/{bagId}"   // H7
 
+    /** Route naar het scherm "pakket bewerken", met het id van het pakket. */
     fun editBag(bagId: String) = "edit_bag/$bagId"
 }
 
+/** De NavHost van de app: kiest het startscherm volgens de ingelogde rol en verbindt alle schermen met elkaar. */
 @Composable
 fun AppNavigation(authViewModel: AuthViewModel) {
     val navController = rememberNavController()

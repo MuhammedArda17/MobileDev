@@ -19,6 +19,7 @@ data class FavoriteStore(
     val addedAt: Long          // tijdstip in milliseconden (om te sorteren)
 )
 
+/** Opdrachten voor de favoriete winkels (K12). Ze staan enkel op dit toestel. */
 @Dao
 interface FavoriteStoreDao {
 
@@ -30,9 +31,11 @@ interface FavoriteStoreDao {
     @Query("SELECT EXISTS(SELECT 1 FROM favorite_stores WHERE storeId = :storeId)")
     fun observeIsFavorite(storeId: String): Flow<Boolean>
 
+    /** Voegt een winkel toe aan de favorieten. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(store: FavoriteStore)
 
+    /** Haalt een winkel uit de favorieten. */
     @Query("DELETE FROM favorite_stores WHERE storeId = :storeId")
     suspend fun delete(storeId: String)
 }

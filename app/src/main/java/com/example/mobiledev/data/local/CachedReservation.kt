@@ -29,6 +29,7 @@ data class CachedReservation(
     val createdAt: Long
 )
 
+/** Opdrachten voor de tabel met bewaarde bestellingen (K10), zodat Bestellingen ook offline werkt. */
 @Dao
 abstract class CachedReservationDao {
 
@@ -36,12 +37,15 @@ abstract class CachedReservationDao {
     @Query("SELECT * FROM cached_reservations WHERE customerId = :customerId ORDER BY pickupStart DESC")
     abstract fun observeForCustomer(customerId: String): Flow<List<CachedReservation>>
 
+    /** Voegt bestellingen toe. Bestellingen met hetzelfde id worden vervangen. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertAll(reservations: List<CachedReservation>)
 
+    /** Wist alle bewaarde bestellingen van één klant. */
     @Query("DELETE FROM cached_reservations WHERE customerId = :customerId")
     abstract suspend fun deleteForCustomer(customerId: String)
 
+    /** Past enkel de status van één bestelling aan, bijvoorbeeld na het annuleren. */
     @Query("UPDATE cached_reservations SET status = :status WHERE id = :id")
     abstract suspend fun updateStatus(id: String, status: String)
 

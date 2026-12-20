@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 
+/** Fouten bij het beheren van pakketten. De ViewModel zet ze om naar een tekst voor de gebruiker. */
 sealed class BagError : Exception() {
     object NotLoggedIn : BagError()
     object NoStore : BagError()      // handelaar heeft nog geen winkel (H1)
@@ -190,6 +191,7 @@ class BagRepository(
         }
     }
 
+    /** Zet Firestore- en netwerkfouten om naar een BagError. */
     private fun mapError(e: Exception): BagError = when {
         e is BagError -> e
         e is FirebaseNetworkException -> BagError.Network

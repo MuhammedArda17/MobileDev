@@ -13,6 +13,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.mobiledev.R
 
+/** Scherm om in te loggen, met links naar registreren en wachtwoord vergeten. */
 @Composable
 fun LoginScreen(
     state: AuthUiState,

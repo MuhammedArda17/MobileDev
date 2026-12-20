@@ -14,6 +14,7 @@ import com.example.mobiledev.ui.map.OsmConfig
 import com.example.mobiledev.ui.navigation.AppNavigation
 import com.example.mobiledev.ui.theme.MobiledevTheme
 
+/** Enige activity van de app. Stelt kaart en thema in en toont AppNavigation; elk scherm is een Compose-scherm. */
 class MainActivity : ComponentActivity() {
     private val authViewModel: AuthViewModel by viewModels()
 

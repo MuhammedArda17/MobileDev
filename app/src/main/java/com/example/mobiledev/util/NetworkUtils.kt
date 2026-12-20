@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 
+/** Hulpfuncties rond het netwerk. */
 object NetworkUtils {
     /**
      * Is er internet? Firestore wacht bij schrijven zonder internet gewoon tot er
