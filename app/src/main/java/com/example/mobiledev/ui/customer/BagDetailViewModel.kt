@@ -12,6 +12,7 @@ import com.example.mobiledev.data.repository.BagRepository
 import com.example.mobiledev.data.repository.FavoriteRepository
 import com.example.mobiledev.data.repository.ReservationError
 import com.example.mobiledev.data.repository.ReservationRepository
+import com.example.mobiledev.data.repository.ReviewRepository
 import com.example.mobiledev.data.repository.StoreError
 import com.example.mobiledev.data.repository.StoreRepository
 import com.example.mobiledev.util.ImageUtils
@@ -46,6 +47,8 @@ class BagDetailViewModel(
     private val reservationRepo = ReservationRepository(database.cachedReservationDao())
     private val favoriteRepo = FavoriteRepository(database.favoriteStoreDao())
     private var favoriteJob: Job? = null
+    private val reviewRepo = ReviewRepository()
+    private var ratingJob: Job? = null
 
     private val _state = MutableStateFlow(BagDetailUiState())
     val state: StateFlow<BagDetailUiState> = _state.asStateFlow()
@@ -105,6 +108,7 @@ class BagDetailViewModel(
             loadedStoreId = bag.storeId
             loadStoreAddress(bag.storeId)
             observeFavorite(bag.storeId)
+            observeRating(bag.storeId)
         }
     }
 
@@ -189,6 +193,18 @@ class BagDetailViewModel(
 
     /** Het venster met de ophaalcode werd gesloten. */
     fun onCodeDialogClosed() = _state.update { it.copy(reservedCode = null, quantity = 1) }
+
+    /** Extra feature "Beoordelingen": realtime gemiddelde score van de winkel. */
+    private fun observeRating(storeId: String) {
+        ratingJob?.cancel()
+        ratingJob = viewModelScope.launch {
+            reviewRepo.observeStoreRating(storeId)
+                .catch { /* lukt het niet, dan tonen we gewoon geen score */ }
+                .collect { rating ->
+                    _state.update { it.copy(ratingAverage = rating.average, ratingCount = rating.count) }
+                }
+        }
+    }
 
     /** Extra feature "Route": er is geen app gevonden om de route te openen. */
     fun onRouteAppMissing() = _state.update { it.copy(errorRes = R.string.error_no_maps_app) }

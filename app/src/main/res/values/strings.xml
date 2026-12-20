@@ -221,4 +221,16 @@
     <!-- Kaart: straal-slider -->
     <string name="map_radius_label">Straal: %1$d km · %2$d winkels</string>
     <string name="map_none_in_radius">Geen winkels binnen %1$d km, maak de straal groter</string>
+
+    <!-- Beoordelingen (extra feature) -->
+    <string name="rating_none">Nog geen beoordelingen</string>
+    <string name="rating_summary">★ %1$.1f (%2$d)</string>
+    <string name="action_review">Beoordeel</string>
+    <string name="action_send_review">Verstuur</string>
+    <string name="review_title">Hoe was je pakket?</string>
+    <string name="review_comment_hint">Opmerking (optioneel)</string>
+    <string name="review_done">Bedankt voor je beoordeling ★</string>
+    <string name="info_review_sent">Bedankt! Je beoordeling is verstuurd.</string>
+    <string name="error_review_not_collected">Je kan pas beoordelen nadat je pakket is opgehaald.</string>
+    <string name="error_review_failed">Beoordelen is niet gelukt. Heb je deze bestelling al beoordeeld?</string>
 </resources>

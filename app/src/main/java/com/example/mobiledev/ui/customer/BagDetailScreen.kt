@@ -131,6 +131,11 @@ fun BagDetailScreen(
 
             Text(state.title, style = MaterialTheme.typography.headlineSmall)
             Text(state.storeName, style = MaterialTheme.typography.titleMedium)
+            Text(
+                if (state.ratingCount == 0) stringResource(R.string.rating_none)
+                else stringResource(R.string.rating_summary, state.ratingAverage, state.ratingCount),
+                style = MaterialTheme.typography.bodyMedium
+            )
             state.address?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
 
             // Prijs met doorstreepte originele waarde
