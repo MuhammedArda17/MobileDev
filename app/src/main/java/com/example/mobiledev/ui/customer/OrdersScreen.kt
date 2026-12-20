@@ -135,11 +135,13 @@ fun OrdersScreen(viewModel: OrdersViewModel = viewModel()) {
     }
 }
 
+/** Titel boven een groep bestellingen. */
 @Composable
 private fun SectionTitle(@StringRes textRes: Int) {
     Text(stringResource(textRes), style = MaterialTheme.typography.titleMedium)
 }
 
+/** Eén bestelling: winkel, pakket, ophaaluur, status, ophaalcode (K9) en knoppen om te annuleren of te beoordelen. */
 @Composable
 private fun OrderCard(order: OrderItem, isCancelling: Boolean, onCancel: () -> Unit, onReview: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
@@ -185,6 +187,7 @@ private fun OrderCard(order: OrderItem, isCancelling: Boolean, onCancel: () -> U
     }
 }
 
+/** Klein label met de status: gereserveerd, opgehaald, geannuleerd of verlopen. */
 @Composable
 private fun StatusChip(status: ReservationStatus, isExpired: Boolean) {
     val textRes = when (status) {

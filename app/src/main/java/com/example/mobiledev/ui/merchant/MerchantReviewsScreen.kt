@@ -106,6 +106,7 @@ private fun SummaryCard(state: MerchantReviewsUiState) {
     }
 }
 
+/** Eén beoordeling: sterren, datum en de opmerking van de klant (als die er is). */
 @Composable
 private fun ReviewCard(review: ReviewItem) {
     Card(Modifier.fillMaxWidth()) {
@@ -126,6 +127,7 @@ private fun ReviewCard(review: ReviewItem) {
     }
 }
 
+/** Zet de inhoud in het midden van het scherm. */
 @Composable
 private fun CenteredText(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }

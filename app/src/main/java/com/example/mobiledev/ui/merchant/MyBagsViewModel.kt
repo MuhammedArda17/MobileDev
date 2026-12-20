@@ -61,6 +61,7 @@ class MyBagsViewModel(application: Application) : AndroidViewModel(application) 
     /** Het scherm heeft de doorverwijzing uitgevoerd. */
     fun onStoreRedirectHandled() = _state.update { it.copy(needsStore = false) }
 
+    /** Volgt de pakketten van de handelaar realtime (H5) en zet ze om naar rijen voor de lijst. */
     private fun observeBags() {
         viewModelScope.launch {
             repo.observeMyBags()
@@ -90,6 +91,7 @@ class MyBagsViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /** Zet een pakket om naar een rij: uren als tekst en het aantal reservaties (totaal min wat er nog over is). */
     private fun Bag.toListItem() = BagListItem(
         id = id,
         title = title,
@@ -103,6 +105,7 @@ class MyBagsViewModel(application: Application) : AndroidViewModel(application) 
         photo = photoCache.getOrPut(photoBase64) { ImageUtils.base64ToImageBitmap(photoBase64) }
     )
 
+    /** Tijdstip als "17:00". Zonder tijdstip: "--:--". */
     private fun Timestamp?.toTimeText(): String =
         this?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(it.toDate()) } ?: "--:--"
 }

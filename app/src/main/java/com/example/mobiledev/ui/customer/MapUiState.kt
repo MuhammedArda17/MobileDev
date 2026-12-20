@@ -19,6 +19,7 @@ data class StoreOnMap(
     val bags: List<MapBagItem>
 )
 
+/** Alles wat het tabblad Kaart toont. [stores] bevat enkel de winkels binnen de gekozen straal; [totalStores] telt ze allemaal, zodat we het verschil kunnen melden. */
 data class MapUiState(
     val isLoading: Boolean = true,
     val stores: List<StoreOnMap> = emptyList(),   // enkel de winkels binnen de straal

@@ -17,6 +17,7 @@ data class BagListItem(
     val photo: ImageBitmap?
 )
 
+/** Alles wat "Mijn pakketten" toont: de lijst, laden, fouten en of de handelaar eerst een winkel moet maken. */
 data class MyBagsUiState(
     val isLoading: Boolean = true,
     val bags: List<BagListItem> = emptyList(),

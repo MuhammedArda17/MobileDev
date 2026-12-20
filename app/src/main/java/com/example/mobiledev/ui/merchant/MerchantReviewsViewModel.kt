@@ -34,6 +34,7 @@ class MerchantReviewsViewModel(
         observeReviews()
     }
 
+    /** Volgt de beoordelingen van de eigen winkel realtime en berekent gemiddelde, verdeling en lijst. */
     private fun observeReviews() {
         val uid = auth.currentUser?.uid
         if (uid == null) {
@@ -61,6 +62,7 @@ class MerchantReviewsViewModel(
         }
     }
 
+    /** Zet een beoordeling om naar een item voor het scherm, met de datum als tekst. */
     private fun Review.toItem(): ReviewItem = ReviewItem(
         id = id,
         rating = rating,

@@ -140,6 +140,7 @@ fun DiscoverScreen(
     }
 }
 
+/** Blok bovenaan met de gekozen locatie en de knoppen om je eigen locatie te gebruiken of er een op de kaart te kiezen (K1). */
 @Composable
 private fun LocationSection(
     state: DiscoverUiState,
@@ -214,6 +215,7 @@ private fun LocationSection(
     }
 }
 
+/** Zet de inhoud in het midden van het scherm. */
 @Composable
 private fun CenteredBox(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }

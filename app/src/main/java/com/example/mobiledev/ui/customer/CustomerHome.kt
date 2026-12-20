@@ -28,6 +28,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.mobiledev.R
 import com.example.mobiledev.ui.profile.ProfileScreen
 
+/** Eén tabblad in de bottom navigation van de klant: de route, de tekst en het icoon. */
 private data class CustomerTab(
     val route: String,
     @StringRes val labelRes: Int,

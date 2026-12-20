@@ -69,9 +69,13 @@ class MyStoreViewModel(application: Application) : AndroidViewModel(application)
 
     // --- Invoervelden ---
     fun onNameChange(value: String) = _state.update { it.copy(name = value, errorRes = null) }
+    /** De categorie is gekozen; een oude foutmelding verdwijnt. */
     fun onCategoryChange(value: StoreCategory) = _state.update { it.copy(category = value, errorRes = null) }
+    /** Het adres is gewijzigd; een oude foutmelding verdwijnt. */
     fun onAddressChange(value: String) = _state.update { it.copy(address = value, errorRes = null) }
+    /** De postcode is gewijzigd; een oude foutmelding verdwijnt. */
     fun onPostcodeChange(value: String) = _state.update { it.copy(postcode = value, errorRes = null) }
+    /** De gemeente is gewijzigd; een oude foutmelding verdwijnt. */
     fun onCityChange(value: String) = _state.update { it.copy(city = value, errorRes = null) }
 
     /** H1 + H2: pin gezet -> adres automatisch opzoeken. */
@@ -198,6 +202,7 @@ class MyStoreViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** Zet een StoreError om naar de tekst die de handelaar ziet. */
     private fun StoreError.toStringRes(): Int = when (this) {
         StoreError.NotLoggedIn -> R.string.error_not_logged_in
         StoreError.Network -> R.string.error_no_internet

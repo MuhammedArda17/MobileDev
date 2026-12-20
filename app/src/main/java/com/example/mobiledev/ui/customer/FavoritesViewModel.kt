@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** Wat het tabblad Favorieten toont: de lijst met favoriete winkels. */
 data class FavoritesUiState(
     val isLoading: Boolean = true,
     val favorites: List<FavoriteStore> = emptyList()
@@ -27,6 +28,7 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
         .map { FavoritesUiState(isLoading = false, favorites = it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FavoritesUiState())
 
+    /** Haalt een winkel uit de favorieten. */
     fun onRemove(storeId: String) {
         viewModelScope.launch { repo.remove(storeId) }
     }

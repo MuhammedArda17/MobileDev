@@ -109,11 +109,13 @@ fun MyBagsScreen(
     }
 }
 
+/** Zet de inhoud in het midden van het scherm. */
 @Composable
 private fun CenteredBox(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }
 
+/** Eén pakket in de lijst: foto, titel, prijs, ophaaluur, aantallen en de knoppen om te bewerken of offline/online te zetten (H5, H7). */
 @Composable
 private fun BagRow(bag: BagListItem, onEdit: () -> Unit, onToggleActive: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {

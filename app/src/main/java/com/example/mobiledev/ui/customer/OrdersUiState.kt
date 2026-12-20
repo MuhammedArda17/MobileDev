@@ -20,6 +20,7 @@ data class OrderItem(
     val isReviewed: Boolean    // extra: al beoordeeld
 )
 
+/** Alles wat het tabblad Bestellingen toont: actieve en vroegere bestellingen, de offline-melding en de vensters om te annuleren of te beoordelen. */
 data class OrdersUiState(
     val isLoading: Boolean = true,
     val active: List<OrderItem> = emptyList(),   // gereserveerd en nog op te halen

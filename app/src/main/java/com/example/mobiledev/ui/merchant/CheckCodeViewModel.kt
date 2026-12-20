@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Alles wat het scherm "Ophaalcode controleren" toont (H6): de ingetypte code, de gevonden reservatie en de meldingen. */
 data class CheckCodeUiState(
     val code: String = "",
     val isSearching: Boolean = false,
@@ -40,6 +41,7 @@ class CheckCodeViewModel(application: Application) : AndroidViewModel(applicatio
         _state.update { it.copy(code = clean, found = null, errorRes = null, infoRes = null) }
     }
 
+    /** Zoekt de reservatie met de ingetypte code (H6). De code moet volledig ingevuld zijn. */
     fun search() {
         val s = _state.value
         if (s.isSearching) return
@@ -66,6 +68,7 @@ class CheckCodeViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    /** Zet de gevonden reservatie op "opgehaald" (H6). Dat kan enkel bij de status "gereserveerd" en met internet. */
     fun markCollected() {
         val reservation = _state.value.found ?: return
         if (reservation.status != ReservationStatus.RESERVED.value || _state.value.isMarking) return
@@ -88,12 +91,14 @@ class CheckCodeViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    /** Controleert of er internet is. Zo niet, dan komt er een foutmelding in de toestand. */
     private fun isOnline(): Boolean {
         val online = NetworkUtils.isOnline(getApplication<Application>())
         if (!online) _state.update { it.copy(errorRes = R.string.error_no_internet) }
         return online
     }
 
+    /** Zet een ReservationError om naar de tekst die de handelaar ziet. */
     private fun ReservationError.toStringRes(): Int = when (this) {
         ReservationError.Network -> R.string.error_no_internet
         ReservationError.NotLoggedIn -> R.string.error_not_logged_in

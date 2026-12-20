@@ -80,6 +80,7 @@ class OrdersViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /** Elke 30 seconden een nieuw tijdstip, zodat bestellingen vanzelf van actief naar vroeger verhuizen. */
     private fun ticker() = flow {
         while (true) {
             emit(System.currentTimeMillis())
@@ -87,6 +88,7 @@ class OrdersViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /** Zet een bewaarde bestelling om naar een item voor het scherm, met de tijdstippen als tekst en of ze actief, annuleerbaar of te beoordelen is. */
     private fun CachedReservation.toItem(now: Long, reviewedIds: Set<String>): OrderItem {
         val status = ReservationStatus.fromValue(status)
         return OrderItem(
@@ -107,21 +109,27 @@ class OrdersViewModel(application: Application) : AndroidViewModel(application) 
         )
     }
 
+    /** Zet milliseconden om naar tekst volgens het patroon (bv. "HH:mm"). Zonder tijd: "--". */
     private fun format(pattern: String, millis: Long): String =
         if (millis == 0L) "--" else SimpleDateFormat(pattern, Locale.getDefault()).format(Date(millis))
 
     // --- Beoordelen (extra feature) ---
 
+    /** De klant drukte op "Beoordeel": open het venster voor deze bestelling, zonder sterren gekozen. */
     fun onReviewClick(id: String) =
         _state.update { it.copy(reviewOrderId = id, reviewRating = 0, reviewComment = "", messageRes = null) }
 
+    /** Het venster om te beoordelen sluiten zonder te versturen. */
     fun onReviewDismiss() = _state.update { it.copy(reviewOrderId = null) }
 
+    /** De klant koos 1 tot 5 sterren. */
     fun onReviewRatingChange(stars: Int) = _state.update { it.copy(reviewRating = stars) }
 
+    /** De opmerking verandert; we kappen ze af op het maximum van de repository. */
     fun onReviewCommentChange(text: String) =
         _state.update { it.copy(reviewComment = text.take(ReviewRepository.MAX_COMMENT_LENGTH)) }
 
+    /** Beoordeling versturen. Eerst controleren we sterren en internet, daarna slaat de repository ze op. Een fout wordt omgezet naar een melding. */
     fun onReviewSubmit() {
         val current = _state.value
         val id = current.reviewOrderId ?: return
@@ -149,10 +157,13 @@ class OrdersViewModel(application: Application) : AndroidViewModel(application) 
 
     // --- Annuleren (K11) ---
 
+    /** De klant wil annuleren: eerst een bevestiging tonen (K11). */
     fun onCancelClick(id: String) = _state.update { it.copy(confirmCancelId = id, messageRes = null) }
 
+    /** Het bevestigingsvenster sluiten zonder te annuleren. */
     fun onCancelDismiss() = _state.update { it.copy(confirmCancelId = null) }
 
+    /** Annuleert de bestelling na bevestiging (K11). Zonder internet krijgt de klant een melding. */
     fun onCancelConfirm() {
         val id = _state.value.confirmCancelId ?: return
         _state.update { it.copy(confirmCancelId = null) }

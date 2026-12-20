@@ -48,11 +48,17 @@ class AddBagViewModel(
 
     // --- Invoervelden: elke wijziging komt hier binnen ---
     fun onTitleChange(value: String) = _state.update { it.copy(title = value, errorRes = null) }
+    /** De beschrijving is gewijzigd; een oude foutmelding verdwijnt. */
     fun onDescriptionChange(value: String) = _state.update { it.copy(description = value, errorRes = null) }
+    /** De prijs is gewijzigd; een oude foutmelding verdwijnt. */
     fun onPriceChange(value: String) = _state.update { it.copy(price = value, errorRes = null) }
+    /** De originele waarde is gewijzigd; een oude foutmelding verdwijnt. */
     fun onOriginalValueChange(value: String) = _state.update { it.copy(originalValue = value, errorRes = null) }
+    /** Het aantal is gewijzigd; een oude foutmelding verdwijnt. */
     fun onQuantityChange(value: String) = _state.update { it.copy(quantity = value, errorRes = null) }
+    /** Het begin van het ophaaluur is gekozen (in minuten sinds middernacht). */
     fun onPickupStartChange(minutes: Int) = _state.update { it.copy(pickupStartMinutes = minutes, errorRes = null) }
+    /** Het einde van het ophaaluur is gekozen (in minuten sinds middernacht). */
     fun onPickupEndChange(minutes: Int) = _state.update { it.copy(pickupEndMinutes = minutes, errorRes = null) }
 
     /** H7: bestaand pakket laden en het formulier invullen. */
@@ -189,6 +195,7 @@ class AddBagViewModel(
     /** 4.5 -> "4,50" (zoals de gebruiker het zelf zou typen) */
     private fun Double.toInputText(): String = String.format(Locale.getDefault(), "%.2f", this)
 
+    /** Het huidige uur in minuten sinds middernacht (17:30 = 1050). */
     private fun nowInMinutes(): Int = LocalTime.now().let { it.hour * 60 + it.minute }
 
     /** Timestamp -> minuten sinds middernacht (17:30 -> 1050) */
@@ -203,6 +210,7 @@ class AddBagViewModel(
         return Timestamp(Date.from(instant))
     }
 
+    /** Zet een BagError om naar de tekst die de handelaar ziet. */
     private fun BagError.toStringRes(): Int = when (this) {
         BagError.NotLoggedIn -> R.string.error_not_logged_in
         BagError.NoStore -> R.string.error_no_store

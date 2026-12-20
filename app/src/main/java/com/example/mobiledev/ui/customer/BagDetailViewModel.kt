@@ -76,6 +76,7 @@ class BagDetailViewModel(
         }
     }
 
+    /** Zet het pakket in de toestand: de foto wordt maar één keer gedecodeerd, het gekozen aantal blijft binnen wat er over is, en bij een nieuwe winkel halen we adres, favoriet en score op. */
     private suspend fun showBag(bag: Bag) {
         val photo = if (bag.photoBase64 != decodedPhotoBase64) {
             decodedPhotoBase64 = bag.photoBase64
@@ -154,16 +155,19 @@ class BagDetailViewModel(
 
     // --- Aantal kiezen (K8) ---
 
+    /** Gekozen aantal +1, maximaal wat er nog over is. */
     fun onIncreaseQuantity() = _state.update {
         it.copy(quantity = minOf(it.quantity + 1, it.quantityLeft), errorRes = null)
     }
 
+    /** Gekozen aantal -1, minimaal 1. */
     fun onDecreaseQuantity() = _state.update {
         it.copy(quantity = maxOf(it.quantity - 1, 1), errorRes = null)
     }
 
     // --- Reserveren (K8 + K9) ---
 
+    /** Reserveert het gekozen aantal (K8) en toont daarna de ophaalcode (K9). Dat gebeurt niet zonder internet of als het pakket niet meer beschikbaar is. */
     fun reserve() {
         val s = _state.value
         if (s.isReserving || !s.isAvailable) return
@@ -209,6 +213,7 @@ class BagDetailViewModel(
     /** Extra feature "Route": er is geen app gevonden om de route te openen. */
     fun onRouteAppMissing() = _state.update { it.copy(errorRes = R.string.error_no_maps_app) }
 
+    /** Tijdstip als "17:00". Zonder tijdstip: "--:--". */
     private fun Timestamp?.toTimeText(): String =
         this?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(it.toDate()) } ?: "--:--"
 }

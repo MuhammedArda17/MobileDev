@@ -124,7 +124,9 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
         return state.copy(stores = inRadius, totalStores = allStores.size)
     }
 
+    /** De klant tikte op een marker: toon het kaartje van die winkel. */
     fun onMarkerClick(storeId: String) = _state.update { it.copy(selectedStoreId = storeId) }
 
+    /** Het kaartje van de winkel sluiten. */
     fun onCloseStoreCard() = _state.update { it.copy(selectedStoreId = null) }
 }

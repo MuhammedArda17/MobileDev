@@ -62,6 +62,7 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
 
     // ---------- Pakketten (K3 + K5) ----------
 
+    /** Combineert de realtime pakketten (K5), de locatie, de tijd en de filters tot de lijst op het scherm. Het rekenwerk gebeurt niet op de main thread. */
     private fun observeBags() {
         viewModelScope.launch {
             combine(
@@ -85,6 +86,7 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    /** Maakt van de pakketten de lijst voor het scherm: filteren (beschikbaar, categorie, zoekterm), de afstand berekenen en sorteren op afstand (K3). */
     private fun toItems(
         bags: List<Bag>,
         loc: LatLon?,
@@ -124,6 +126,7 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
             .sortedWith(compareBy(nullsLast<Double>()) { it.distanceKm })
     }
 
+    /** Tijdstip als "17:00". Zonder tijdstip: "--:--". */
     private fun Timestamp?.toTimeText(): String =
         this?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(it.toDate()) } ?: "--:--"
 
@@ -163,6 +166,7 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    /** Zoekt de huidige locatie van het toestel (K1). Lukt dat niet, dan komt er een melding. */
     private fun findMyLocation() {
         _state.update {
             it.copy(isLocating = true, locationPermanentlyDenied = false, locationMessageRes = null)
@@ -184,8 +188,10 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    /** De klant wil zelf een locatie op de kaart kiezen (fallback voor K1). */
     fun onChooseOnMapClick() = _state.update { it.copy(isPickingOnMap = true, locationMessageRes = null) }
 
+    /** De kaart om een locatie te kiezen sluiten. */
     fun onPickingDone() = _state.update { it.copy(isPickingOnMap = false) }
 
     /** Tik op de kaart = nieuwe locatie. */
@@ -214,11 +220,13 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
 
     // ---------- Filters (K6) ----------
 
+    /** Afstandsfilter (K6): null = alle afstanden. Bewaart de keuze in de filters en in de state voor de chips. */
     fun onMaxDistanceSelected(km: Int?) {
         filters.update { it.copy(maxDistanceKm = km) }
         _state.update { it.copy(maxDistanceKm = km) }
     }
 
+    /** Categoriefilter (K6): null = alle categorieën. Werkt samen met de afstandsfilter en de zoekterm. */
     fun onCategorySelected(category: StoreCategory?) {
         filters.update { it.copy(category = category) }
         _state.update { it.copy(category = category) }
@@ -232,6 +240,7 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
         _state.update { it.copy(searchQuery = query) }
     }
 
+    /** Wist de zoekterm. */
     fun onClearSearch() = onSearchQueryChange("")
 }
 

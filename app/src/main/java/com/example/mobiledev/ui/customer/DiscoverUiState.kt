@@ -19,6 +19,7 @@ data class DiscoverBagItem(
     val photo: ImageBitmap?
 )
 
+/** Alles wat het tabblad Ontdekken toont: de pakketten, de locatie, de filters en de zoekterm. Zit in de ViewModel, dus het overleeft een rotatie van het scherm (G2). */
 data class DiscoverUiState(
     val isLoading: Boolean = true,
     val bags: List<DiscoverBagItem> = emptyList(),

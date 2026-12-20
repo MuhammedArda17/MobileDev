@@ -147,6 +147,7 @@ private fun RadiusSlider(
     }
 }
 
+/** Klein kaartje bovenaan de kaart met een melding of een fout. */
 @Composable
 private fun InfoCard(text: String, isError: Boolean = false) {
     Card {
