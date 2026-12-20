@@ -36,6 +36,23 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
     }
 
+    // Beoordelingen (extra feature): id = id van de reservatie, dus één beoordeling per bestelling
+    match /reviews/{reviewId} {
+      allow read: if signedIn();
+      // aanmaken: enkel op je eigen naam, enkel voor je eigen opgehaalde bestelling, 1 tot 5 sterren
+      allow create: if signedIn()
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.reservationId == reviewId
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment.size() <= 300
+        && get(/databases/$(database)/documents/reservations/$(reviewId)).data.customerId == request.auth.uid
+        && get(/databases/$(database)/documents/reservations/$(reviewId)).data.status == 'collected'
+        && get(/databases/$(database)/documents/reservations/$(reviewId)).data.storeId == request.resource.data.storeId;
+      allow update, delete: if false; // een beoordeling blijft zoals ze is
+    }
+
     // Reservaties (week 5 + 6)
     // storeId = uid van de handelaar (het winkel-document heeft de uid als id)
     match /reservations/{reservationId} {
