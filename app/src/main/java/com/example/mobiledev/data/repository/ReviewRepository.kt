@@ -46,6 +46,20 @@ class ReviewRepository(
         awaitClose { registration.remove() }
     }
 
+    /** Alle beoordelingen van één winkel (voor het scherm van de handelaar), realtime. */
+    fun observeStoreReviews(storeId: String): Flow<List<Review>> = callbackFlow {
+        val registration = db.collection("reviews")
+            .whereEqualTo("storeId", storeId)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
+                trySend(snapshot?.toObjects(Review::class.java).orEmpty())
+            }
+        awaitClose { registration.remove() }
+    }
+
     /** De ids van de bestellingen die de ingelogde klant al beoordeeld heeft. */
     fun observeMyReviewedIds(): Flow<Set<String>> {
         val uid = auth.currentUser?.uid ?: return flowOf(emptySet())
