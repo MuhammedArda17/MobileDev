@@ -18,6 +18,7 @@ import com.example.mobiledev.ui.auth.*
 import com.example.mobiledev.ui.merchant.AddBagScreen
 import com.example.mobiledev.ui.merchant.CheckCodeScreen
 import com.example.mobiledev.ui.merchant.MyBagsScreen
+import com.example.mobiledev.ui.merchant.MerchantReviewsScreen
 import com.example.mobiledev.ui.merchant.MyStoreScreen
 import com.example.mobiledev.ui.profile.ProfileScreen
 import com.example.mobiledev.ui.customer.CustomerHome
@@ -34,6 +35,7 @@ object Routes {
     const val MY_STORE = "my_store"
     const val CHECK_CODE = "check_code"
     const val PROFILE = "profile"
+    const val MY_REVIEWS = "my_reviews"
 
     const val EDIT_BAG = "edit_bag/{bagId}"   // H7
 
@@ -105,6 +107,7 @@ fun AppNavigation(authViewModel: AuthViewModel) {
                 onEditBag = { bagId -> navController.navigate(Routes.editBag(bagId)) },
                 onOpenStore = { navController.navigate(Routes.MY_STORE) },
                 onCheckCode = { navController.navigate(Routes.CHECK_CODE) },
+                onOpenReviews = { navController.navigate(Routes.MY_REVIEWS) },
                 onOpenProfile = { navController.navigate(Routes.PROFILE) }
             )
         }
@@ -127,6 +130,10 @@ fun AppNavigation(authViewModel: AuthViewModel) {
         // Handelaar: "Mijn winkel" (H1 + H2)
         composable(Routes.MY_STORE) {
             MyStoreScreen(onSaved = { navController.popBackStack() })
+        }
+        // Handelaar: beoordelingen van klanten
+        composable(Routes.MY_REVIEWS) {
+            MerchantReviewsScreen(onBack = { navController.popBackStack() })
         }
         // Handelaar: profiel (gegevens, thema, uitloggen)
         composable(Routes.PROFILE) {

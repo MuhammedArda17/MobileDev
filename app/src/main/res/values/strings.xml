@@ -233,4 +233,12 @@
     <string name="info_review_sent">Bedankt! Je beoordeling is verstuurd.</string>
     <string name="error_review_not_collected">Je kan pas beoordelen nadat je pakket is opgehaald.</string>
     <string name="error_review_failed">Beoordelen is niet gelukt. Heb je deze bestelling al beoordeeld?</string>
+
+    <!-- Beoordelingen voor de handelaar -->
+    <string name="reviews_title">Beoordelingen</string>
+    <string name="action_my_reviews">Beoordelingen van klanten</string>
+    <string name="reviews_average">★ %1$.1f</string>
+    <string name="reviews_count">%1$d beoordelingen</string>
+    <string name="reviews_empty">Nog geen beoordelingen. Zodra klanten hun opgehaalde pakket beoordelen, zie je ze hier.</string>
+    <string name="error_load_reviews">Beoordelingen laden is niet gelukt</string>
 </resources>

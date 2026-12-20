@@ -30,6 +30,7 @@ fun MyBagsScreen(
     onEditBag: (String) -> Unit,
     onOpenStore: () -> Unit,
     onCheckCode: () -> Unit,
+    onOpenReviews: () -> Unit,
     onOpenProfile: () -> Unit,
     viewModel: MyBagsViewModel = viewModel()
 ) {
@@ -75,6 +76,8 @@ fun MyBagsScreen(
                 OutlinedButton(onClick = onOpenStore) { Text(stringResource(R.string.action_my_store)) }
                 Button(onClick = onCheckCode) { Text(stringResource(R.string.action_check_code_short)) }
             }
+            // Extra feature: wat vinden klanten van mijn winkel?
+            TextButton(onClick = onOpenReviews) { Text(stringResource(R.string.action_my_reviews)) }
             Spacer(Modifier.height(8.dp))
 
             state.actionErrorRes?.let {
